@@ -9,26 +9,17 @@
 
 <body>
   <div class="inner-page">
-  <header class="nav-header">
-  <!-- Wadah Tombol (Otomatis ke Kanan) -->
-  <div class="nav-actions">
-    <!-- Tombol Menu -->
-    <div class="nav-btn" onclick="toggleMenu('navDropdown')">
-      <img src="../assets/ikon/menu.png" alt="Menu">
-    </div>
-    <!-- Tombol Exit -->
-    <div class="nav-btn" onclick="backToLanding()">
-      <img src="../assets/ikon/exit.png" alt="Exit">
-    </div>
-  </div>
-
-  <!-- Dropdown Menu -->
-  <div class="nav-dropdown" id="navDropdown">
-    <a href="../beranda/">Beranda</a>
-    <a href="../sepeda/">Koleksi Sepeda</a>
-    <a href="../info/">Informasi</a>
-  </div>
-  </header>
+    <header>
+      <a href="../"><img src="../assets/ikon/exit.png" alt="Exit" style="margin-left:auto; margin-right: 10px;"></a>
+      <div class="dropdown">
+        <img src="../assets/ikon/menu.png" onclick="toggleMenu('dropdownMenu')" alt="Menu">
+        <div class="dropdown-content" id="dropdownMenu">
+          <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
+          <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
+          <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
+        </div>
+      </div>
+    </header>
 
     <nav class="navbar">
       <h2>Selamat Datang di Ndukuh Cycling</h2>
