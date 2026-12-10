@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koleksi Sepeda - Ndukuh Cycling</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <div class="inner-page">
+    <header>
+      <div class="dropdown" style="margin-left: auto;">
+        <img src="../assets/ikon/menu.png" onclick="toggleMenu('dropdownMenu')" alt="Menu">
+        <div class="dropdown-content" id="dropdownMenu">
+          <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
+          <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
+          <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
+        </div>
+      </div>
+    </header>
+
+    <nav class="navbar">
+      <h2>🚴 Koleksi Sepeda</h2>
+    </nav>
+
+    <div id="dynamicContent" class="dynamic-content"></div>
+  </div>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    renderContent('sepeda');
+    highlightActiveMenu();
+  </script>
+</body>
+</html>
