@@ -10,23 +10,24 @@
 <body>
   <div class="inner-page">
   <header>
-  <div class="header-actions">
-    <!-- Tombol Menu (Kiri dalam grup) -->
-    <div class="icon-box" onclick="toggleMenu('dropdownMenu')">
+  <!-- Wadah Tombol di Kanan -->
+  <div class="tombol-kanan">
+    <!-- Tombol Menu -->
+    <div class="kotak-tombol" onclick="toggleMenu('dropdownMenu')">
       <img src="../assets/ikon/menu.png" alt="Menu">
     </div>
-
-    <!-- Tombol Exit (Kanan paling ujung) -->
-    <div class="icon-box" onclick="backToLanding()">
+    
+    <!-- Tombol Exit -->
+    <div class="kotak-tombol" onclick="backToLanding()">
       <img src="../assets/ikon/exit.png" alt="Exit">
     </div>
   </div>
 
-  <!-- Dropdown Menu -->
-  <div class="dropdown-content" id="dropdownMenu">
-    <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
-    <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
-    <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
+  <!-- Isi Dropdown Menu -->
+  <div class="dropdown-isinya" id="dropdownMenu">
+    <a href="../beranda/">Beranda</a>
+    <a href="../sepeda/">Koleksi Sepeda</a>
+    <a href="../info/">Informasi</a>
   </div>
   </header>
 
