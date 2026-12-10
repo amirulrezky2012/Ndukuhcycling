@@ -10,18 +10,18 @@
 <body>
   <div class="inner-page">
     <header>
-  <!-- Exit di KIRI -->
-  <img src="../assets/ikon/exit.png" onclick="backToLanding()" style="margin-left:auto;margin-right:0vh;" alt="Exit">
-  
-  <!-- Menu di KANAN -->
-  <div class="dropdown">
-    <img src="../assets/ikon/menu.png" onclick="toggleMenu('dropdownMenu')" alt="Menu">
-    <div class="dropdown-content" id="dropdownMenu">
-      <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
-      <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
-      <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
-    </div>
-  </div>
+      <!-- Exit di KIRI (tanpa margin-left: auto) -->
+      <img src="../assets/ikon/exit.png" onclick="backToLanding()" alt="Exit">
+      
+      <!-- Menu di KANAN -->
+      <div class="dropdown">
+        <img src="../assets/ikon/menu.png" onclick="toggleMenu('dropdownMenu')" alt="Menu">
+        <div class="dropdown-content" id="dropdownMenu">
+          <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
+          <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
+          <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
+        </div>
+      </div>
     </header>
 
     <nav class="navbar">
