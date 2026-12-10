@@ -143,24 +143,42 @@ body {
 }
 
 /* ===== HEADER ===== */
+/* Pastikan header menggunakan flexbox */
 header {
   border-bottom: 3px solid #000;
   display: flex;
-  justify-content: space-between;  /* ← Ini yang membuat exit kiri, menu kanan */
-  align-items: center;
-  padding: 20px 30px;
+  justify-content: space-between; /* Kiri dan kanan mentok */
+  align-items: center;            /* Agar vertikalnya sejejer di tengah */
+  padding: 15px 30px;
   background: #fff;
 }
 
-header img {
-  width: 32px;    /* Ukuran ikon exit */
-  height: 32px;
+/* Styling untuk tulisan di kiri */
+.header-logo h3 {
+  margin: 0;
+  font-family: 'Audiowide', sans-serif; /* Ganti font sesuai selera */
+  color: #bb6e02;
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+
+/* Grup untuk Menu & Exit di sebelah kanan */
+.header-actions {
+  display: flex;
+  align-items: center; /* Ini yang membuat Menu dan Exit sejejer vertikal */
+  gap: 20px;           /* Jarak antara Menu dan Exit */
+}
+
+/* Ukuran dan efek untuk ikon di header-actions */
+.header-actions img {
+  width: 30px;
+  height: 30px;
   cursor: pointer;
   transition: transform 0.2s ease;
 }
 
-header img:hover {
-  transform: scale(1.15);
+.header-actions img:hover {
+  transform: scale(1.15); /* Efek membesar saat di-hover */
 }
 
 .dropdown {
