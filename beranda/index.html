@@ -9,22 +9,21 @@
 
 <body>
   <div class="inner-page">
-  <header>
-  <!-- Wadah Tombol di Kanan -->
-  <div class="tombol-kanan">
+  <header class="nav-header">
+  <!-- Wadah Tombol (Otomatis ke Kanan) -->
+  <div class="nav-actions">
     <!-- Tombol Menu -->
-    <div class="kotak-tombol" onclick="toggleMenu('dropdownMenu')">
+    <div class="nav-btn" onclick="toggleMenu('navDropdown')">
       <img src="../assets/ikon/menu.png" alt="Menu">
     </div>
-    
     <!-- Tombol Exit -->
-    <div class="kotak-tombol" onclick="backToLanding()">
+    <div class="nav-btn" onclick="backToLanding()">
       <img src="../assets/ikon/exit.png" alt="Exit">
     </div>
   </div>
 
-  <!-- Isi Dropdown Menu -->
-  <div class="dropdown-isinya" id="dropdownMenu">
+  <!-- Dropdown Menu -->
+  <div class="nav-dropdown" id="navDropdown">
     <a href="../beranda/">Beranda</a>
     <a href="../sepeda/">Koleksi Sepeda</a>
     <a href="../info/">Informasi</a>
