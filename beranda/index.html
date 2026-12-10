@@ -9,30 +9,29 @@
 
 <body>
   <div class="inner-page">
-    <header>
-  <!-- KIRI: Tulisan "habs ini" -->
-  <div class="header-logo">
-    <h3>habs ini</h3>
-    <!-- Jika ingin pakai gambar/ikon, hapus <h3> di atas dan pakai ini: -->
-    <!-- <img src="../assets/ikon/logo-habs.png" alt="habs ini" style="height: 35px;"> -->
-  </div>
-
-  <!-- KANAN: Menu dan Exit (dijadikan satu grup) -->
+  <header>
+  <!-- Grup Tombol di Kanan -->
   <div class="header-actions">
-    <!-- Tombol Menu -->
-    <div class="dropdown">
-      <img src="../assets/ikon/menu.png" onclick="toggleMenu('dropdownMenu')" alt="Menu">
-      <div class="dropdown-content" id="dropdownMenu">
-        <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
-        <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
-        <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
-      </div>
+    
+    <!-- Tombol Menu (Kotak 1) -->
+    <div class="icon-box" onclick="toggleMenu('dropdownMenu')">
+      <img src="../assets/ikon/menu.png" alt="Menu">
     </div>
 
-    <!-- Tombol Exit -->
-    <img src="../assets/ikon/exit.png" onclick="backToLanding()" alt="Exit">
+    <!-- Tombol Exit (Kotak 2) -->
+    <div class="icon-box" onclick="backToLanding()">
+      <img src="../assets/ikon/exit.png" alt="Exit">
+    </div>
+
   </div>
-    </header>
+
+  <!-- Dropdown Menu (Posisi di bawah tombol) -->
+  <div class="dropdown-content" id="dropdownMenu">
+    <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
+    <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
+    <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
+  </div>
+  </header>
 
     <nav class="navbar">
       <h2>Selamat Datang di Ndukuh Cycling</h2>
