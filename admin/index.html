@@ -8,7 +8,7 @@
 </head>
 
 <body>
-  <!-- ===== HALAMAN LOGIN ===== -->
+  <!-- HALAMAN LOGIN -->
   <div class="admin-login-wrapper" id="loginWrapper">
     <div class="login-box">
       <div class="login-icon">🔐</div>
@@ -17,34 +17,24 @@
       <input type="password" id="adminPassword" placeholder="Masukkan password admin" onkeypress="if(event.key==='Enter') loginAdmin()">
       <div class="login-error" id="loginError"></div>
       <button onclick="loginAdmin()">🚀 MASUK</button>
-      <div class="login-hint">
-        💡 Password default: <b>admin123</b>
-      </div>
+      <div class="login-hint">💡 Password default: <b>admin123</b></div>
       <a href="../" class="back-link">← Kembali ke Website Utama</a>
     </div>
   </div>
 
-  <!-- ===== DASHBOARD ADMIN ===== -->
+  <!-- DASHBOARD ADMIN -->
   <div class="admin-dashboard" id="adminDashboard">
-    <!-- SIDEBAR -->
     <aside class="admin-sidebar">
       <div class="sidebar-logo">
         <h1>⚙️ NDUKUH</h1>
         <small>Admin Dashboard</small>
       </div>
       <ul class="sidebar-menu">
-        <li class="active" onclick="switchPanel('panelTeks', this)">
-          <span class="icon">✍️</span> <span>Tambah Teks</span>
-        </li>
-        <li onclick="switchPanel('panelTombol', this)">
-          <span class="icon">🔘</span> <span>Tambah Tombol</span>
-        </li>
-        <li onclick="switchPanel('panelGambar', this)">
-          <span class="icon">🖼️</span> <span>Tambah Gambar</span>
-        </li>
-        <li onclick="switchPanel('panelKelola', this)">
-          <span class="icon">📋</span> <span>Kelola Konten</span>
-        </li>
+        <li class="active" onclick="switchPanel('panelTeks', this)"><span class="icon">✍️</span> Tambah Teks</li>
+        <li onclick="switchPanel('panelTombol', this)"><span class="icon">🔘</span> Tambah Tombol</li>
+        <li onclick="switchPanel('panelGambar', this)"><span class="icon">🖼️</span> Tambah Gambar</li>
+        <li onclick="switchPanel('panelKotak', this)"><span class="icon">📦</span> Tambah Kotak</li>
+        <li onclick="switchPanel('panelKelola', this)"><span class="icon">📋</span> Kelola Konten</li>
       </ul>
       <div class="sidebar-footer">
         <a href="../" target="_blank">🌐 Lihat Website</a>
@@ -52,23 +42,22 @@
       </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="admin-main">
       <div class="admin-header">
         <h1 id="panelTitle">✍️ Tambah Teks</h1>
         <div class="breadcrumb">Dashboard / <span id="breadcrumbCurrent">Tambah Teks</span></div>
       </div>
 
-      <!-- ===== PANEL TAMBAH TEKS ===== -->
+      <!-- PANEL TEKS -->
       <div class="admin-panel active" id="panelTeks">
         <h2>✍️ Tambah Teks Baru</h2>
 
         <div class="form-group">
           <label>📌 Kategori Teks</label>
           <select id="textCategory">
-            <option value="judul">🔷 Judul (H1) - Besar & Menonjol</option>
-            <option value="subjudul">🔹 Subjudul (H2) - Sedang</option>
-            <option value="paragraf" selected>📝 Paragraf (P) - Normal</option>
+            <option value="judul">🔷 Judul (H1)</option>
+            <option value="subjudul">🔹 Subjudul (H2)</option>
+            <option value="paragraf" selected>📝 Paragraf (P)</option>
           </select>
         </div>
 
@@ -78,32 +67,67 @@
         </div>
 
         <div class="form-group">
-          <label>📐 Perataan (Alignment)</label>
+          <label>🔤 Font / Jenis Huruf</label>
+          <select id="textFont">
+            <option value="Poppins" selected>Poppins (Modern)</option>
+            <option value="Arial">Arial (Standar)</option>
+            <option value="PTSerif">PT Serif (Klasik)</option>
+            <option value="Audiowide">Audiowide (Futuristik)</option>
+            <option value="Instrumentserif">Instrument Serif (Elegan)</option>
+            <option value="Inter">Inter (Profesional)</option>
+            <option value="Courier New">Courier New (Monospace)</option>
+            <option value="Georgia">Georgia (Serif)</option>
+            <option value="Verdana">Verdana (Web Safe)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>📐 Perataan</label>
           <div class="align-group">
             <button type="button" class="align-btn selected" data-align="left" onclick="selectAlign('textAlign', this)">
-              <span class="align-icon">⬅</span>
-              <span class="align-label">KIRI</span>
+              <span class="align-icon">⬅</span><span class="align-label">KIRI</span>
             </button>
             <button type="button" class="align-btn" data-align="center" onclick="selectAlign('textAlign', this)">
-              <span class="align-icon">⬛</span>
-              <span class="align-label">TENGAH</span>
+              <span class="align-icon">⬛</span><span class="align-label">TENGAH</span>
             </button>
             <button type="button" class="align-btn" data-align="right" onclick="selectAlign('textAlign', this)">
-              <span class="align-icon">➡</span>
-              <span class="align-label">KANAN</span>
+              <span class="align-icon">➡</span><span class="align-label">KANAN</span>
             </button>
             <button type="button" class="align-btn" data-align="justify" onclick="selectAlign('textAlign', this)">
-              <span class="align-icon">☰</span>
-              <span class="align-label">JUSTIFY</span>
+              <span class="align-icon">☰</span><span class="align-label">JUSTIFY</span>
             </button>
           </div>
         </div>
 
         <div class="form-group">
+          <label>📋 Jenis Daftar</label>
+          <select id="textList">
+            <option value="none" selected>Tidak Ada (Teks Biasa)</option>
+            <option value="ordered">🔢 Nomor Urut (1, 2, 3...)</option>
+            <option value="unordered">⚫ Titik/Bullet (•)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
           <label>🎨 Warna Teks</label>
           <div class="color-input">
-            <input type="color" id="textColorPicker" value="#000000" onchange="document.getElementById('textColorHex').value = this.value; updateTextPreview();">
-            <input type="text" id="textColorHex" value="#000000" onchange="document.getElementById('textColorPicker').value = this.value; updateTextPreview();">
+            <input type="color" id="textColorPicker" value="#000000">
+            <input type="text" id="textColorHex" value="#000000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>✨ Gaya Teks</label>
+          <div class="style-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="textBold"> <b>Tebal</b>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="textItalic"> <i>Miring</i>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="textUnderline"> <u>Garis Bawah</u>
+            </label>
           </div>
         </div>
 
@@ -124,7 +148,7 @@
         </div>
       </div>
 
-      <!-- ===== PANEL TAMBAH TOMBOL ===== -->
+      <!-- PANEL TOMBOL -->
       <div class="admin-panel" id="panelTombol">
         <h2>🔘 Tambah Tombol Baru</h2>
 
@@ -135,22 +159,54 @@
 
         <div class="form-group">
           <label>🔗 Link Tujuan (URL)</label>
-          <input type="url" id="buttonLink" placeholder="Contoh: https://example.com atau ../sepeda/">
+          <input type="url" id="buttonLink" placeholder="Contoh: https://example.com">
+        </div>
+
+        <div class="form-group">
+          <label>🎨 Bentuk Tombol</label>
+          <div class="shape-options">
+            <label class="shape-label">
+              <input type="radio" name="buttonShape" value="rounded-rect" checked>
+              <div class="shape-preview rounded-rect"></div>
+              <span>Persegi Panjang</span>
+            </label>
+            <label class="shape-label">
+              <input type="radio" name="buttonShape" value="rounded-square">
+              <div class="shape-preview rounded-square"></div>
+              <span>Persegi</span>
+            </label>
+            <label class="shape-label">
+              <input type="radio" name="buttonShape" value="circle">
+              <div class="shape-preview circle-shape"></div>
+              <span>Lingkaran</span>
+            </label>
+            <label class="shape-label">
+              <input type="radio" name="buttonShape" value="pill">
+              <div class="shape-preview pill"></div>
+              <span>Pill (Oval)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>🖼️ Tombol dengan Gambar (Opsional)</label>
+          <input type="file" id="buttonImage" accept="image/*">
+          <small>Jika diisi, tombol akan menggunakan gambar ini. Klik gambar untuk pindah link.</small>
         </div>
 
         <div class="form-group">
           <label>🎨 Warna Teks Tombol</label>
           <div class="color-input">
-            <input type="color" id="btnTextColorPicker" value="#ffffff" onchange="document.getElementById('btnTextColorHex').value = this.value; updateButtonPreview();">
-            <input type="text" id="btnTextColorHex" value="#ffffff" onchange="document.getElementById('btnTextColorPicker').value = this.value; updateButtonPreview();">
+            <input type="color" id="btnTextColorPicker" value="#ffffff">
+            <input type="text" id="btnTextColorHex" value="#ffffff">
           </div>
         </div>
 
         <div class="form-group">
           <label>🎨 Warna Background Tombol</label>
           <div class="color-input">
-            <input type="color" id="btnBgColorPicker" value="#e4c63b" onchange="document.getElementById('btnBgColorHex').value = this.value; updateButtonPreview();">
-            <input type="text" id="btnBgColorHex" value="#e4c63b" onchange="document.getElementById('btnBgColorPicker').value = this.value; updateButtonPreview();">
+            <input type="color" id="btnBgColorPicker" value="#e4c63b">
+            <input type="text" id="btnBgColorHex" value="#e4c63b">
           </div>
         </div>
 
@@ -171,7 +227,7 @@
         </div>
       </div>
 
-      <!-- ===== PANEL TAMBAH GAMBAR ===== -->
+      <!-- PANEL GAMBAR -->
       <div class="admin-panel" id="panelGambar">
         <h2>🖼️ Tambah Gambar Baru</h2>
 
@@ -181,24 +237,27 @@
         </div>
 
         <div class="form-group">
+          <label>🔗 Link Saat Gambar Diklik (Opsional)</label>
+          <input type="url" id="imageLink" placeholder="Kosongkan jika tidak ada link">
+          <small>Jika diisi, gambar akan menjadi tombol yang bisa diklik.</small>
+        </div>
+
+        <div class="form-group">
           <label>📝 Keterangan (Caption)</label>
           <input type="text" id="imageCaption" placeholder="Contoh: Sepeda MTB Tim">
         </div>
 
         <div class="form-group">
-          <label>📐 Perataan (Alignment)</label>
+          <label>📐 Perataan</label>
           <div class="align-group" style="grid-template-columns: repeat(3, 1fr);">
             <button type="button" class="align-btn" data-align="left" onclick="selectAlign('imageAlign', this)">
-              <span class="align-icon">⬅</span>
-              <span class="align-label">KIRI</span>
+              <span class="align-icon">⬅</span><span class="align-label">KIRI</span>
             </button>
             <button type="button" class="align-btn selected" data-align="center" onclick="selectAlign('imageAlign', this)">
-              <span class="align-icon">⬛</span>
-              <span class="align-label">TENGAH</span>
+              <span class="align-icon">⬛</span><span class="align-label">TENGAH</span>
             </button>
             <button type="button" class="align-btn" data-align="right" onclick="selectAlign('imageAlign', this)">
-              <span class="align-icon">➡</span>
-              <span class="align-label">KANAN</span>
+              <span class="align-icon">➡</span><span class="align-label">KANAN</span>
             </button>
           </div>
         </div>
@@ -220,7 +279,75 @@
         </div>
       </div>
 
-      <!-- ===== PANEL KELOLA KONTEN ===== -->
+      <!-- PANEL KOTAK -->
+      <div class="admin-panel" id="panelKotak">
+        <h2>📦 Tambah Kotak Kontainer</h2>
+        <p style="color:#aaa; margin-bottom:20px; font-size:14px;">Kotak untuk mengelompokkan teks, tombol, dan gambar dalam satu wadah.</p>
+
+        <div class="form-group">
+          <label>🎨 Warna Background Kotak</label>
+          <div class="color-input">
+            <input type="color" id="boxBgColor" value="#ffffff">
+            <input type="text" id="boxBgColorHex" value="#ffffff">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>🖼️ Warna Border Kotak</label>
+          <div class="color-input">
+            <input type="color" id="boxBorderColor" value="#000000">
+            <input type="text" id="boxBorderColorHex" value="#000000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>📏 Ketebalan Border (px)</label>
+          <input type="number" id="boxBorderWidth" value="2" min="0" max="20">
+        </div>
+
+        <div class="form-group">
+          <label>🔘 Kelengkungan Sudut (px)</label>
+          <input type="number" id="boxBorderRadius" value="12" min="0" max="50">
+        </div>
+
+        <div class="form-group">
+          <label>📐 Padding Dalam (px)</label>
+          <input type="number" id="boxPadding" value="20" min="0" max="100">
+        </div>
+
+        <div class="form-group">
+          <label>📐 Perataan Isi Kotak</label>
+          <div class="align-group">
+            <button type="button" class="align-btn selected" data-align="left" onclick="selectAlign('boxAlign', this)">
+              <span class="align-icon">⬅</span><span class="align-label">KIRI</span>
+            </button>
+            <button type="button" class="align-btn" data-align="center" onclick="selectAlign('boxAlign', this)">
+              <span class="align-icon">⬛</span><span class="align-label">TENGAH</span>
+            </button>
+            <button type="button" class="align-btn" data-align="right" onclick="selectAlign('boxAlign', this)">
+              <span class="align-icon">➡</span><span class="align-label">KANAN</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>📍 Tampilkan di Halaman</label>
+          <select id="boxTarget">
+            <option value="beranda">🏠 Beranda</option>
+            <option value="sepeda">🚴 Koleksi Sepeda</option>
+            <option value="info">📢 Informasi</option>
+          </select>
+        </div>
+
+        <button class="btn-submit" onclick="addBox()">📦 TAMBAH KOTAK</button>
+
+        <div class="data-section">
+          <h3>👁️ PREVIEW</h3>
+          <div id="boxPreview" class="preview-box" style="background:#f0f0f0;"></div>
+        </div>
+      </div>
+
+      <!-- PANEL KELOLA -->
       <div class="admin-panel" id="panelKelola">
         <h2>📋 Kelola Semua Konten</h2>
 
@@ -252,38 +379,22 @@
   </div>
 
   <script>
-    // ============ DATA STORAGE ============
+    // ===== DATA =====
     const ADMIN_PASSWORD = 'admin123';
-    let appData = {
-      contents: {
-        beranda: [],
-        sepeda: [],
-        info: []
-      }
-    };
-
-    let selectedAlignments = {
-      textAlign: 'left',
-      imageAlign: 'center'
-    };
+    let appData = { contents: { beranda: [], sepeda: [], info: [] } };
+    let selectedAlignments = { textAlign: 'left', imageAlign: 'center', boxAlign: 'left' };
 
     function loadData() {
       const saved = localStorage.getItem('ndukuData');
       if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          appData.contents = parsed.contents || { beranda: [], sepeda: [], info: [] };
-        } catch(e) {
-          console.error('Error loading data', e);
-        }
+        try { appData.contents = JSON.parse(saved).contents || { beranda: [], sepeda: [], info: [] }; } 
+        catch(e) { console.error(e); }
       }
     }
 
-    function saveData() {
-      localStorage.setItem('ndukuData', JSON.stringify(appData));
-    }
+    function saveData() { localStorage.setItem('ndukuData', JSON.stringify(appData)); }
 
-    // ============ LOGIN ============
+    // ===== LOGIN =====
     function loginAdmin() {
       const pwd = document.getElementById('adminPassword').value;
       if (pwd === ADMIN_PASSWORD) {
@@ -291,12 +402,12 @@
         document.getElementById('adminDashboard').style.display = 'block';
         renderManageTable();
       } else {
-        document.getElementById('loginError').textContent = '❌ Password salah! Coba lagi.';
+        document.getElementById('loginError').textContent = '❌ Password salah!';
       }
     }
 
     function logoutAdmin() {
-      if (confirm('Yakin ingin keluar dari panel admin?')) {
+      if (confirm('Yakin ingin keluar?')) {
         document.getElementById('adminDashboard').style.display = 'none';
         document.getElementById('loginWrapper').style.display = 'flex';
         document.getElementById('adminPassword').value = '';
@@ -304,249 +415,324 @@
       }
     }
 
-    // ============ NAVIGASI PANEL ============
+    // ===== NAVIGASI PANEL =====
     function switchPanel(panelId, el) {
       document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.sidebar-menu li').forEach(t => t.classList.remove('active'));
       document.getElementById(panelId).classList.add('active');
       el.classList.add('active');
-
       const titles = {
         'panelTeks': ['✍️ Tambah Teks', 'Tambah Teks'],
         'panelTombol': ['🔘 Tambah Tombol', 'Tambah Tombol'],
         'panelGambar': ['🖼️ Tambah Gambar', 'Tambah Gambar'],
+        'panelKotak': ['📦 Tambah Kotak', 'Tambah Kotak'],
         'panelKelola': ['📋 Kelola Konten', 'Kelola Konten']
       };
       document.getElementById('panelTitle').textContent = titles[panelId][0];
       document.getElementById('breadcrumbCurrent').textContent = titles[panelId][1];
-
       if (panelId === 'panelKelola') renderManageTable();
     }
 
-    // ============ ALIGNMENT SELECTOR ============
+    // ===== ALIGNMENT =====
     function selectAlign(group, btn) {
       btn.parentElement.querySelectorAll('.align-btn').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       selectedAlignments[group] = btn.dataset.align;
-
       if (group === 'textAlign') updateTextPreview();
       if (group === 'imageAlign') updateImagePreview();
+      if (group === 'boxAlign') updateBoxPreview();
     }
 
-    // ============ TAMBAH TEKS ============
+    // ===== TAMBAH TEKS =====
     function addText() {
       const category = document.getElementById('textCategory').value;
       const content = document.getElementById('textContent').value.trim();
       const align = selectedAlignments.textAlign;
       const color = document.getElementById('textColorHex').value;
+      const fontFamily = document.getElementById('textFont').value;
+      const listType = document.getElementById('textList').value;
+      const bold = document.getElementById('textBold').checked;
+      const italic = document.getElementById('textItalic').checked;
+      const underline = document.getElementById('textUnderline').checked;
       const target = document.getElementById('textTarget').value;
 
-      if (!content) {
-        alert('⚠️ Isi teks wajib diisi!');
-        return;
-      }
+      if (!content) { alert('⚠️ Isi teks wajib diisi!'); return; }
 
       appData.contents[target].push({
-        id: Date.now(),
-        type: 'text',
-        category, content, align, color
+        id: Date.now(), type: 'text', category, content, align, color,
+        fontFamily, listType, bold, italic, underline
       });
 
       saveData();
       document.getElementById('textContent').value = '';
+      document.getElementById('textBold').checked = false;
+      document.getElementById('textItalic').checked = false;
+      document.getElementById('textUnderline').checked = false;
       alert('✅ Teks berhasil ditambahkan!');
       renderManageTable();
     }
 
-    // ============ TAMBAH TOMBOL ============
+    // ===== TAMBAH TOMBOL =====
     function addButton() {
       const label = document.getElementById('buttonLabel').value.trim();
       const link = document.getElementById('buttonLink').value.trim();
       const textColor = document.getElementById('btnTextColorHex').value;
       const bgColor = document.getElementById('btnBgColorHex').value;
+      const shape = document.querySelector('input[name="buttonShape"]:checked').value;
       const target = document.getElementById('buttonTarget').value;
+      const imageFile = document.getElementById('buttonImage').files[0];
 
-      if (!label || !link) {
-        alert('⚠️ Label dan link wajib diisi!');
-        return;
+      if (!label && !imageFile) { alert('⚠️ Label atau gambar wajib diisi!'); return; }
+      if (!link) { alert('⚠️ Link wajib diisi!'); return; }
+
+      const saveButton = (imageSrc) => {
+        appData.contents[target].push({
+          id: Date.now(), type: 'button', label, link, textColor, bgColor, shape, imageSrc
+        });
+        saveData();
+        document.getElementById('buttonLabel').value = '';
+        document.getElementById('buttonLink').value = '';
+        document.getElementById('buttonImage').value = '';
+        alert('✅ Tombol berhasil ditambahkan!');
+        renderManageTable();
+      };
+
+      if (imageFile) {
+        const reader = new FileReader();
+        reader.onload = (e) => saveButton(e.target.result);
+        reader.readAsDataURL(imageFile);
+      } else {
+        saveButton(null);
       }
-
-      appData.contents[target].push({
-        id: Date.now(),
-        type: 'button',
-        label, link, textColor, bgColor
-      });
-
-      saveData();
-      document.getElementById('buttonLabel').value = '';
-      document.getElementById('buttonLink').value = '';
-      alert('✅ Tombol berhasil ditambahkan!');
-      renderManageTable();
     }
 
-    // ============ TAMBAH GAMBAR ============
+    // ===== TAMBAH GAMBAR =====
     function addImage() {
       const fileInput = document.getElementById('imageFile');
       const caption = document.getElementById('imageCaption').value.trim();
       const align = selectedAlignments.imageAlign;
       const target = document.getElementById('imageTarget').value;
+      const link = document.getElementById('imageLink').value.trim();
 
-      if (!fileInput.files[0]) {
-        alert('⚠️ Pilih gambar terlebih dahulu!');
-        return;
-      }
+      if (!fileInput.files[0]) { alert('⚠️ Pilih gambar terlebih dahulu!'); return; }
 
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = (e) => {
         appData.contents[target].push({
-          id: Date.now(),
-          type: 'image',
-          src: e.target.result,
-          caption, align
+          id: Date.now(), type: 'image', src: e.target.result, caption, align, link
         });
-
         saveData();
         document.getElementById('imageFile').value = '';
         document.getElementById('imageCaption').value = '';
+        document.getElementById('imageLink').value = '';
         alert('✅ Gambar berhasil diupload!');
         renderManageTable();
-        updateImagePreview();
       };
       reader.readAsDataURL(fileInput.files[0]);
     }
 
-    // ============ HAPUS KONTEN ============
-    function deleteContent(id) {
-      if (!confirm('🗑️ Hapus konten ini? Tindakan ini tidak dapat dibatalkan.')) return;
+    // ===== TAMBAH KOTAK =====
+    function addBox() {
+      const bgColor = document.getElementById('boxBgColorHex').value;
+      const borderColor = document.getElementById('boxBorderColorHex').value;
+      const borderWidth = document.getElementById('boxBorderWidth').value;
+      const borderRadius = document.getElementById('boxBorderRadius').value;
+      const padding = document.getElementById('boxPadding').value;
+      const align = selectedAlignments.boxAlign;
+      const target = document.getElementById('boxTarget').value;
 
+      appData.contents[target].push({
+        id: Date.now(), type: 'box', bgColor, borderColor, borderWidth, borderRadius, padding, align
+      });
+      saveData();
+      alert('✅ Kotak berhasil ditambahkan!');
+      renderManageTable();
+    }
+
+    // ===== HAPUS KONTEN =====
+    function deleteContent(id) {
+      if (!confirm('🗑️ Hapus konten ini?')) return;
       for (let page in appData.contents) {
         appData.contents[page] = appData.contents[page].filter(item => item.id !== id);
       }
-
       saveData();
       renderManageTable();
     }
 
-    // ============ PREVIEW ============
+    // ===== PREVIEW =====
     function updateTextPreview() {
-      const content = document.getElementById('textContent').value || 'Preview teks akan muncul di sini...';
+      const content = document.getElementById('textContent').value || 'Preview teks...';
       const category = document.getElementById('textCategory').value;
       const align = selectedAlignments.textAlign;
       const color = document.getElementById('textColorHex').value;
+      const fontFamily = document.getElementById('textFont').value;
+      const bold = document.getElementById('textBold').checked;
+      const italic = document.getElementById('textItalic').checked;
+      const underline = document.getElementById('textUnderline').checked;
 
       const tag = category === 'judul' ? 'h1' : category === 'subjudul' ? 'h2' : 'p';
-      const previewBox = document.getElementById('textPreview');
-      previewBox.innerHTML = `<${tag} style="text-align:${align}; color:${color}; margin:0;">${escapeHtml(content)}</${tag}>`;
+      const style = `text-align:${align}; color:${color}; font-family:'${fontFamily}', sans-serif; font-weight:${bold?'bold':'normal'}; font-style:${italic?'italic':'normal'}; text-decoration:${underline?'underline':'none'};`;
+      
+      document.getElementById('textPreview').innerHTML = `<${tag} style="${style}">${escapeHtml(content)}</${tag}>`;
     }
 
     function updateButtonPreview() {
       const label = document.getElementById('buttonLabel').value || 'Label Tombol';
       const textColor = document.getElementById('btnTextColorHex').value;
       const bgColor = document.getElementById('btnBgColorHex').value;
+      const shape = document.querySelector('input[name="buttonShape"]:checked').value;
+      
+      const shapeStyles = {
+        'rounded-rect': 'padding:12px 30px; border-radius:12px; min-width:150px;',
+        'rounded-square': 'padding:20px; border-radius:12px; width:80px; height:80px; display:inline-flex; align-items:center; justify-content:center;',
+        'circle': 'padding:20px; border-radius:50%; width:80px; height:80px; display:inline-flex; align-items:center; justify-content:center;',
+        'pill': 'padding:12px 35px; border-radius:50px; min-width:150px;'
+      };
 
       document.getElementById('buttonPreview').innerHTML = 
-        `<a href="#" class="btn-custom" style="color:${textColor}; background:${bgColor};">${escapeHtml(label)}</a>`;
+        `<a href="#" class="btn-custom" style="color:${textColor}; background:${bgColor}; ${shapeStyles[shape]}">${escapeHtml(label)}</a>`;
     }
 
     function updateImagePreview() {
       const fileInput = document.getElementById('imageFile');
       const align = selectedAlignments.imageAlign;
-      const caption = document.getElementById('imageCaption').value || 'Keterangan gambar';
+      const caption = document.getElementById('imageCaption').value || 'Keterangan';
 
       if (fileInput.files[0]) {
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = (e) => {
           document.getElementById('imagePreview').innerHTML = 
-            `<div style="text-align:${align};">
-              <img src="${e.target.result}" style="max-width:300px; border-radius:10px; box-shadow: 0 5px 20px rgba(0,0,0,0.2);">
-              <p style="font-size:13px; color:#666; margin-top:10px; font-style:italic;">${escapeHtml(caption)}</p>
-            </div>`;
+            `<div style="text-align:${align};"><img src="${e.target.result}" style="max-width:300px; border-radius:10px;"><p style="color:#666; margin-top:10px;">${escapeHtml(caption)}</p></div>`;
         };
         reader.readAsDataURL(fileInput.files[0]);
       } else {
-        document.getElementById('imagePreview').innerHTML = '<p style="color:#999; font-style:italic;">📷 Pilih gambar untuk melihat preview</p>';
+        document.getElementById('imagePreview').innerHTML = '<p style="color:#999;">📷 Pilih gambar untuk preview</p>';
       }
     }
 
-    // ============ KELOLA KONTEN TABLE ============
+    function updateBoxPreview() {
+      const bgColor = document.getElementById('boxBgColorHex').value;
+      const borderColor = document.getElementById('boxBorderColorHex').value;
+      const borderWidth = document.getElementById('boxBorderWidth').value;
+      const borderRadius = document.getElementById('boxBorderRadius').value;
+      const padding = document.getElementById('boxPadding').value;
+      const align = selectedAlignments.boxAlign;
+
+      document.getElementById('boxPreview').innerHTML = 
+        `<div style="background:${bgColor}; border:${borderWidth}px solid ${borderColor}; border-radius:${borderRadius}px; padding:${padding}px; text-align:${align}; color:#333;">
+          <p style="margin:0;"><b>Contoh Isi Kotak</b></p>
+          <p style="margin:5px 0 0 0; font-size:13px;">Teks, tombol, atau gambar bisa ditaruh di sini.</p>
+        </div>`;
+    }
+
+    // ===== TABEL KELOLA =====
     function renderManageTable() {
       const filter = document.getElementById('filterPage')?.value || 'all';
       const tbody = document.getElementById('manageTableBody');
-      
       let allItems = [];
       for (let page in appData.contents) {
         if (filter === 'all' || filter === page) {
-          appData.contents[page].forEach(item => {
-            allItems.push({ ...item, page });
-          });
+          appData.contents[page].forEach(item => allItems.push({ ...item, page }));
         }
       }
 
       if (allItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#888; padding:40px; font-style:italic;">📭 Belum ada konten</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#888; padding:40px;">📭 Belum ada konten</td></tr>';
         return;
       }
 
       tbody.innerHTML = allItems.map(item => {
-        let preview = '';
-        let typeLabel = '';
-
+        let preview = '', typeLabel = '';
         if (item.type === 'text') {
-          const tag = item.category === 'judul' ? 'H1' : item.category === 'subjudul' ? 'H2' : 'P';
-          preview = `<div style="text-align:${item.align}; color:${item.color}; font-weight:600;"><b>[${tag}]</b> ${escapeHtml(item.content.substring(0, 50))}${item.content.length > 50 ? '...' : ''}</div>`;
+          const style = `text-align:${item.align}; color:${item.color}; font-weight:${item.bold?'bold':'normal'}; font-family:'${item.fontFamily||'Poppins'}', sans-serif;`;
+          preview = `<div style="${style}"><b>[${item.category.toUpperCase()}]</b> ${escapeHtml(item.content.substring(0, 40))}</div>`;
           typeLabel = `<span class="badge">Teks ${item.category}</span>`;
         } else if (item.type === 'button') {
-          preview = `<a href="#" class="btn-custom" style="color:${item.textColor}; background:${item.bgColor}; font-size:11px; padding:6px 14px; border-radius:20px; text-decoration:none; border:1px solid rgba(0,0,0,0.2);">${escapeHtml(item.label)}</a>`;
-          typeLabel = `<span class="badge">Tombol</span>`;
+          preview = `<a href="#" style="color:${item.textColor}; background:${item.bgColor}; padding:6px 14px; border-radius:${item.shape==='circle'?'50%':item.shape==='pill'?'50px':'12px'}; text-decoration:none; font-size:11px; display:inline-block;">${escapeHtml(item.label||'🖼️')}</a>`;
+          typeLabel = `<span class="badge">Tombol ${item.shape}</span>`;
         } else if (item.type === 'image') {
-          preview = `<div style="display:flex; align-items:center; gap:10px;"><img src="${item.src}" class="thumb" alt=""> <span style="font-size:12px;">${escapeHtml(item.caption || 'Tanpa keterangan')}</span></div>`;
+          preview = `<img src="${item.src}" class="thumb" alt="">`;
           typeLabel = `<span class="badge">Gambar</span>`;
+        } else if (item.type === 'box') {
+          preview = `<div style="background:${item.bgColor}; border:${item.borderWidth}px solid ${item.borderColor}; border-radius:${item.borderRadius}px; padding:10px; font-size:11px;">Kotak Kontainer</div>`;
+          typeLabel = `<span class="badge">Kotak</span>`;
         }
-
         const pageNames = { beranda: 'Beranda', sepeda: 'Sepeda', info: 'Info' };
-
-        return `
-          <tr>
-            <td>${preview}</td>
-            <td>${typeLabel}</td>
-            <td><span class="badge ${item.page}">${pageNames[item.page]}</span></td>
-            <td><button class="btn-delete" onclick="deleteContent(${item.id})">🗑️ Hapus</button></td>
-          </tr>
-        `;
+        return `<tr><td>${preview}</td><td>${typeLabel}</td><td><span class="badge ${item.page}">${pageNames[item.page]}</span></td><td><button class="btn-delete" onclick="deleteContent(${item.id})">🗑️ Hapus</button></td></tr>`;
       }).join('');
     }
 
     function escapeHtml(str) {
       if (!str) return '';
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-      }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
-    // ============ EVENT LISTENERS ============
-    document.addEventListener('DOMContentLoaded', function() {
-      // Text preview
+    // ===== EVENT LISTENERS =====
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('textColorPicker').addEventListener('input', function() {
+        document.getElementById('textColorHex').value = this.value;
+        updateTextPreview();
+      });
+      document.getElementById('textColorHex').addEventListener('input', function() {
+        document.getElementById('textColorPicker').value = this.value;
+        updateTextPreview();
+      });
       document.getElementById('textContent').addEventListener('input', updateTextPreview);
       document.getElementById('textCategory').addEventListener('change', updateTextPreview);
-      document.getElementById('textColorHex').addEventListener('input', updateTextPreview);
+      document.getElementById('textFont').addEventListener('change', updateTextPreview);
+      document.getElementById('textBold').addEventListener('change', updateTextPreview);
+      document.getElementById('textItalic').addEventListener('change', updateTextPreview);
+      document.getElementById('textUnderline').addEventListener('change', updateTextPreview);
 
-      // Button preview
+      document.getElementById('btnTextColorPicker').addEventListener('input', function() {
+        document.getElementById('btnTextColorHex').value = this.value;
+        updateButtonPreview();
+      });
+      document.getElementById('btnTextColorHex').addEventListener('input', function() {
+        document.getElementById('btnTextColorPicker').value = this.value;
+        updateButtonPreview();
+      });
+      document.getElementById('btnBgColorPicker').addEventListener('input', function() {
+        document.getElementById('btnBgColorHex').value = this.value;
+        updateButtonPreview();
+      });
+      document.getElementById('btnBgColorHex').addEventListener('input', function() {
+        document.getElementById('btnBgColorPicker').value = this.value;
+        updateButtonPreview();
+      });
       document.getElementById('buttonLabel').addEventListener('input', updateButtonPreview);
-      document.getElementById('btnTextColorHex').addEventListener('input', updateButtonPreview);
-      document.getElementById('btnBgColorHex').addEventListener('input', updateButtonPreview);
+      document.querySelectorAll('input[name="buttonShape"]').forEach(r => r.addEventListener('change', updateButtonPreview));
 
-      // Image preview
       document.getElementById('imageFile').addEventListener('change', updateImagePreview);
       document.getElementById('imageCaption').addEventListener('input', updateImagePreview);
 
-      // Initial preview
+      document.getElementById('boxBgColor').addEventListener('input', function() {
+        document.getElementById('boxBgColorHex').value = this.value;
+        updateBoxPreview();
+      });
+      document.getElementById('boxBgColorHex').addEventListener('input', function() {
+        document.getElementById('boxBgColor').value = this.value;
+        updateBoxPreview();
+      });
+      document.getElementById('boxBorderColor').addEventListener('input', function() {
+        document.getElementById('boxBorderColorHex').value = this.value;
+        updateBoxPreview();
+      });
+      document.getElementById('boxBorderColorHex').addEventListener('input', function() {
+        document.getElementById('boxBorderColor').value = this.value;
+        updateBoxPreview();
+      });
+      document.getElementById('boxBorderWidth').addEventListener('input', updateBoxPreview);
+      document.getElementById('boxBorderRadius').addEventListener('input', updateBoxPreview);
+      document.getElementById('boxPadding').addEventListener('input', updateBoxPreview);
+
       updateTextPreview();
       updateButtonPreview();
       updateImagePreview();
+      updateBoxPreview();
     });
 
-    // ============ INISIALISASI ============
     loadData();
   </script>
 </body>
-</html>
+  </html>
