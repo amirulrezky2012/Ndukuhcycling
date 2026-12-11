@@ -153,8 +153,6 @@ header {
 }
 
 header img {
-  padding-top: 15px;
-  padding-bottom: 5px;
   height: 28px;
   cursor: pointer;
   transition: transform 0.2s ease;
