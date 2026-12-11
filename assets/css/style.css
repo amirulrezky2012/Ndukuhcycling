@@ -152,7 +152,6 @@ header {
 }
 
 header img {
-  height: 28px;
   cursor: pointer;
   transition: transform 0.2s ease;
 }
