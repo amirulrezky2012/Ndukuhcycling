@@ -146,7 +146,6 @@ body {
 header {
   border-bottom: 3px solid #000;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   padding: 20px 30px;
   background: #fff;
