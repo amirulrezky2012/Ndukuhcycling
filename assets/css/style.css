@@ -431,3 +431,124 @@ header {
   header { padding: 15px 20px; }
   .icon-box { width: 38px; height: 38px; }
      }
+/* ===== FITUR BARU: BOX CHILDREN ===== */
+.box-children-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.btn-add-child {
+  background: rgba(228,198,59,0.1);
+  color: #e4c63b;
+  border: 2px solid rgba(228,198,59,0.3);
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.btn-add-child:hover {
+  background: rgba(228,198,59,0.2);
+  border-color: #e4c63b;
+  transform: translateY(-2px);
+}
+
+.child-form {
+  background: rgba(255,255,255,0.03);
+  border: 2px solid rgba(228,198,59,0.2);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 15px 0;
+}
+
+.child-form h4 {
+  color: #e4c63b;
+  font-family: 'Audiowide', sans-serif;
+  margin: 0 0 15px 0;
+  font-size: 16px;
+}
+
+.child-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.btn-cancel {
+  background: rgba(255,255,255,0.05);
+  color: #ccc;
+  border: 2px solid rgba(255,255,255,0.2);
+  padding: 12px 25px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.btn-cancel:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: #fff;
+}
+
+.children-list {
+  background: rgba(0,0,0,0.3);
+  border: 2px dashed rgba(228,198,59,0.3);
+  border-radius: 12px;
+  padding: 15px;
+  margin: 20px 0;
+  min-height: 60px;
+}
+
+.children-list h4 {
+  color: #e4c63b;
+  font-family: 'Audiowide', sans-serif;
+  margin: 0 0 10px 0;
+  font-size: 14px;
+}
+
+.child-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(228,198,59,0.2);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.child-item:last-child {
+  margin-bottom: 0;
+}
+
+.btn-delete-small {
+  background: #c0392b;
+  color: #fff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.btn-delete-small:hover {
+  background: #a93224;
+  transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+  .box-children-actions { flex-direction: column; }
+  .btn-add-child { width: 100%; }
+  .child-form-actions { flex-direction: column; }
+  .btn-cancel { width: 100%; }
+}
