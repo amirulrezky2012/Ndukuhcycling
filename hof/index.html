@@ -5,24 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hall Of Fame - Ndukuh Cycling</title>
   <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    /* Tombol menu transparan tanpa border, tetap kotak */
+    .menu-only-header .icon-box {
+      border: 2px solid transparent !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .menu-only-header .icon-box:hover {
+      background: rgba(0,0,0,0.05) !important;
+      transform: translateY(-2px);
+    }
+    .menu-only-header .icon-box img {
+      filter: none;
+    }
+    .menu-only-header .icon-box:hover img {
+      filter: none;
+    }
+    .menu-only-header {
+      justify-content: flex-end !important;
+    }
+  </style>
 </head>
 <body>
   <div class="inner-page">
-    <header>
-      <div class="header-actions">
-        <div class="icon-box" onclick="toggleMenu('dropdownMenu')">
-          <img src="../assets/ikon/menu.png" alt="Menu">
-        </div>
-        <div class="icon-box" onclick="backToLanding()">
-          <img src="../assets/ikon/exit.png" alt="Exit">
-        </div>
+    <!-- Header dengan class khusus agar tombol menu transparan -->
+    <header class="menu-only-header">
+      <!-- TOMBOL EXIT SUDAH DIHAPUS -->
+      
+      <!-- Hanya tombol menu, kotak tapi transparan tanpa border -->
+      <div class="icon-box" onclick="toggleMenu('dropdownMenu')">
+        <img src="../assets/ikon/menu.png" alt="Menu">
       </div>
+      
       <div class="dropdown-content" id="dropdownMenu">
         <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
         <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
         <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
         <a href="../galeri/" class="menu-link border-top" data-page="galeri">Galeri Gowes</a>
-        <a href="../hof/" class="menu-link border-top" data-page="hof">Hall Of Fame</a>
+        <a href="../hof/" class="menu-link border-top active-link" data-page="hof">Hall Of Fame</a>
       </div>
     </header>
 
@@ -53,11 +74,7 @@
       
       let html = '';
       items.forEach(item => {
-        if (item.type === 'hof') {
-          html += renderItem(item);
-        } else {
-          html += renderItem(item);
-        }
+        html += renderItem(item);
       });
       grid.innerHTML = html;
     }
