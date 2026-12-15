@@ -2,19 +2,18 @@
 // NDUKUH CYCLING - MAIN JAVASCRIPT
 // ========================================
 
-let appData = { contents: { beranda: [], sepeda: [], info: [] } };
+let appData = { contents: { beranda: [], sepeda: [], info: [], galeri: [], hof: [] } };
 
 function loadData() {
   const saved = localStorage.getItem('ndukuData');
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
-      appData.contents = parsed.contents || { beranda: [], sepeda: [], info: [] };
+      appData.contents = parsed.contents || { beranda: [], sepeda: [], info: [], galeri: [], hof: [] };
     } catch(e) { console.error(e); }
   }
 }
 
-// ===== RENDER KONTEN (dengan nested box) =====
 function renderContent(pageName) {
   const container = document.getElementById('dynamicContent');
   if (!container) return;
@@ -26,23 +25,26 @@ function renderContent(pageName) {
   }
 
   let html = '';
-  items.forEach(item => {
-    html += renderItem(item);
-  });
+  items.forEach(item => { html += renderItem(item); });
   container.innerHTML = html;
+
+  // Tambah click handler untuk kotak yang clickable
+  if (pageName) {
+    document.querySelectorAll('.clickable-box').forEach(box => {
+      box.addEventListener('click', function() {
+        const id = parseInt(this.dataset.boxId);
+        openBoxPopup(id);
+      });
+    });
+  }
 }
 
-// Render satu item (bisa teks, tombol, gambar, atau kotak)
 function renderItem(item) {
-  if (item.type === 'text') {
-    return renderText(item);
-  } else if (item.type === 'button') {
-    return renderButton(item);
-  } else if (item.type === 'image') {
-    return renderImage(item);
-  } else if (item.type === 'box') {
-    return renderBox(item);
-  }
+  if (item.type === 'text') return renderText(item);
+  if (item.type === 'button') return renderButton(item);
+  if (item.type === 'image') return renderImage(item);
+  if (item.type === 'box') return renderBox(item);
+  if (item.type === 'hof') return renderHOF(item);
   return '';
 }
 
@@ -94,16 +96,86 @@ function renderImage(item) {
 function renderBox(item) {
   let childrenHtml = '';
   if (item.children && item.children.length > 0) {
-    item.children.forEach(child => {
-      childrenHtml += renderItem(child);
-    });
+    item.children.forEach(child => { childrenHtml += renderItem(child); });
   } else {
     childrenHtml = '<p style="color:#999; font-style:italic;">Kotak kosong</p>';
   }
 
-  return `<div style="background:${item.bgColor}; border:${item.borderWidth}px solid ${item.borderColor}; border-radius:${item.borderRadius}px; padding:${item.padding}px; text-align:${item.align}; margin:20px 0; box-shadow:0 4px 15px rgba(0,0,0,0.1);">
+  const clickableClass = item.clickable !== false ? 'clickable-box' : '';
+  const clickAttr = item.clickable !== false ? `data-box-id="${item.id}"` : '';
+  const cursorStyle = item.clickable !== false ? 'cursor:pointer; transition:transform 0.2s;' : '';
+
+  return `<div class="${clickableClass}" ${clickAttr} style="background:${item.bgColor}; border:${item.borderWidth}px solid ${item.borderColor}; border-radius:${item.borderRadius}px; padding:${item.padding}px; text-align:${item.align}; margin:20px 0; box-shadow:0 4px 15px rgba(0,0,0,0.1); ${cursorStyle}" onmouseover="${item.clickable!==false?"this.style.transform='scale(1.01)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.2)';":''}" onmouseout="${item.clickable!==false?"this.style.transform='scale(1)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.1)';":''}">
     ${childrenHtml}
   </div>`;
+}
+
+function renderHOF(item) {
+  return `<div class="hof-card">
+    ${item.imageSrc ? `<img src="${item.imageSrc}" alt="${escapeHtml(item.name)}" class="hof-image">` : '<div class="hof-image-placeholder">👤</div>'}
+    <div class="hof-info">
+      <h3 class="hof-name">${escapeHtml(item.name)}</h3>
+      <p class="hof-title">🏅 ${escapeHtml(item.title)}</p>
+      ${item.desc ? `<p class="hof-desc">${escapeHtml(item.desc)}</p>` : ''}
+    </div>
+  </div>`;
+}
+
+// ===== POPUP KOTAK =====
+function openBoxPopup(id) {
+  const item = findItemById(id);
+  if (!item || item.type !== 'box') return;
+
+  let html = `<div class="popup-header">
+    <h2>${escapeHtml(item.title || 'Detail')}</h2>
+    <button class="popup-close" onclick="closeBoxPopup()">✕</button>
+  </div>
+  <div class="popup-body">`;
+
+  if (item.children && item.children.length > 0) {
+    item.children.forEach(child => {
+      html += renderChildForPopup(child);
+    });
+  } else {
+    html += '<p style="color:#888; font-style:italic; text-align:center; padding:30px;">Kotak ini kosong.</p>';
+  }
+
+  html += '</div>';
+
+  document.getElementById('boxPopupOverlay').innerHTML = `
+    <div class="box-popup-content" onclick="event.stopPropagation()">
+      ${html}
+    </div>
+  `;
+  document.getElementById('boxPopupOverlay').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function renderChildForPopup(child) {
+  if (child.type === 'text') {
+    const tag = child.category === 'judul' ? 'h3' : child.category === 'subjudul' ? 'h4' : 'p';
+    const style = `text-align:${child.align||'left'}; color:${child.color||'#000'}; font-family:'${child.fontFamily||'Poppins'}',sans-serif; font-weight:${child.bold?'bold':'normal'}; font-style:${child.italic?'italic':'normal'}; text-decoration:${child.underline?'underline':'none'}; margin:10px 0;`;
+    return `<${tag} style="${style}">${escapeHtml(child.content)}</${tag}>`;
+  } else if (child.type === 'button') {
+    const shapes = {'rounded-rect':'padding:10px 25px; border-radius:10px;','rounded-square':'padding:15px; border-radius:10px;','circle':'padding:15px; border-radius:50%;','pill':'padding:10px 30px; border-radius:50px;'};
+    return `<div style="text-align:center; margin:15px 0;"><a href="${escapeHtml(child.link)}" style="color:${child.textColor}; background:${child.bgColor}; ${shapes[child.shape]||shapes['rounded-rect']} display:inline-block; text-decoration:none; font-weight:600;">${escapeHtml(child.label)}</a></div>`;
+  } else if (child.type === 'image') {
+    return `<div style="text-align:center; margin:15px 0;"><img src="${child.src}" style="max-width:100%; border-radius:10px; max-height:400px;"><p style="color:${child.captionColor||'#666'}; margin-top:8px; font-style:italic;">${escapeHtml(child.caption||'')}</p></div>`;
+  }
+  return '';
+}
+
+function closeBoxPopup() {
+  document.getElementById('boxPopupOverlay').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+function findItemById(id) {
+  for (let page in appData.contents) {
+    const item = appData.contents[page].find(i => i.id === id);
+    if (item) return item;
+  }
+  return null;
 }
 
 function escapeHtml(str) {
@@ -119,13 +191,9 @@ function toggleMenu(menuId) {
     menu.classList.toggle('active');
   }
 }
-function closeAllMenus() {
-  document.querySelectorAll('.dropdown-content').forEach(m => m.classList.remove('active'));
-}
+function closeAllMenus() { document.querySelectorAll('.dropdown-content').forEach(m => m.classList.remove('active')); }
 function closeAllMenusExcept(exceptId) {
-  document.querySelectorAll('.dropdown-content').forEach(m => {
-    if (m.id !== exceptId) m.classList.remove('active');
-  });
+  document.querySelectorAll('.dropdown-content').forEach(m => { if (m.id !== exceptId) m.classList.remove('active'); });
 }
 document.addEventListener('click', function(event) {
   document.querySelectorAll('.dropdown-content').forEach(menu => {
@@ -134,13 +202,14 @@ document.addEventListener('click', function(event) {
   });
 });
 
-// ===== HIGHLIGHT MENU =====
 function highlightActiveMenu() {
   const path = window.location.pathname;
   let currentPage = '';
   if (path.includes('/beranda/')) currentPage = 'beranda';
   else if (path.includes('/sepeda/')) currentPage = 'sepeda';
   else if (path.includes('/info/')) currentPage = 'info';
+  else if (path.includes('/galeri/')) currentPage = 'galeri';
+  else if (path.includes('/hof/')) currentPage = 'hof';
 
   document.querySelectorAll('.menu-link').forEach(link => {
     link.classList.remove('active-link');
@@ -148,8 +217,6 @@ function highlightActiveMenu() {
   });
 }
 
-window.addEventListener('storage', (e) => {
-  if (e.key === 'ndukuData') location.reload();
-});
+window.addEventListener('storage', (e) => { if (e.key === 'ndukuData') location.reload(); });
 
 loadData();
