@@ -107,6 +107,9 @@ header {
   width: 22px; height: 22px; object-fit: contain;
   pointer-events: none; /* Klik tembus ke kotak */
 }
+footer {
+   background-color: #000000;
+}
 
 .icon-box:hover img { filter: brightness(0) invert(1); }
 
