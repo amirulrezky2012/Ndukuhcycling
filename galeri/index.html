@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri Gowes - Ndukuh Cycling</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <div class="inner-page">
+    <header>
+      <div class="header-actions">
+        <div class="icon-box" onclick="toggleMenu('dropdownMenu')">
+          <img src="../assets/ikon/menu.png" alt="Menu">
+        </div>
+        <div class="icon-box" onclick="backToLanding()">
+          <img src="../assets/ikon/exit.png" alt="Exit">
+        </div>
+      </div>
+      <div class="dropdown-content" id="dropdownMenu">
+        <a href="../beranda/" class="menu-link" data-page="beranda">Beranda</a>
+        <a href="../sepeda/" class="menu-link border-top" data-page="sepeda">Koleksi Sepeda</a>
+        <a href="../info/" class="menu-link border-top" data-page="info">Informasi</a>
+        <a href="../galeri/" class="menu-link border-top" data-page="galeri">Galeri Gowes</a>
+        <a href="../hof/" class="menu-link border-top" data-page="hof">Hall Of Fame</a>
+      </div>
+    </header>
+
+    <nav class="navbar">
+      <h2>📸 Galeri Gowes</h2>
+      <p style="font-weight: normal; font-size: 14px; color: #666; font-family: 'Poppins', sans-serif;">Dokumentasi perjalanan dan kegiatan gowes tim Ndukuh Cycling.</p>
+    </nav>
+
+    <div id="dynamicContent" class="dynamic-content">
+      <div class="galeri-grid" id="galeriGrid"></div>
+    </div>
+  </div>
+
+  <div class="box-popup-overlay" id="boxPopupOverlay" onclick="closeBoxPopup(event)"></div>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    function backToLanding() { window.location.href = '../'; }
+    
+    function renderGaleriPage() {
+      const items = appData.contents.galeri || [];
+      const grid = document.getElementById('galeriGrid');
+      
+      if (items.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">Belum ada foto di galeri.</div>';
+        return;
+      }
+      
+      let html = '';
+      items.forEach(item => {
+        if (item.type === 'image') {
+          html += `<div class="galeri-card">
+            <img src="${item.src}" alt="${escapeHtml(item.caption)}">
+            ${item.caption ? `<p style="color:${item.captionColor||'#333'}">${escapeHtml(item.caption)}</p>` : ''}
+          </div>`;
+        } else {
+          html += renderItem(item);
+        }
+      });
+      grid.innerHTML = html;
+    }
+    
+    renderGaleriPage();
+    highlightActiveMenu();
+  </script>
+</body>
+  </html>
