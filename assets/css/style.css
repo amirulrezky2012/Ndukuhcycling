@@ -18,7 +18,7 @@ body { font-family: 'Poppins', 'PTSerif', sans-serif; background-color: #fff; co
 .landing {
   background-image: url('../image/nctbackground.png');
   background-size: cover; background-attachment: fixed; background-position: center;
-  min-height: 100vh; margin: 0; position: relative; overflow: hidden;
+  min-height: 100vh; margin: 0; position: relative; overflow-y: hidden;
 }
 .landing::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
