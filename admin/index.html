@@ -33,8 +33,6 @@
         <li onclick="switchPanel('panelTombol', this)"><span class="icon">🔘</span> Tambah Tombol</li>
         <li onclick="switchPanel('panelGambar', this)"><span class="icon">🖼️</span> Tambah Gambar</li>
         <li onclick="switchPanel('panelKotak', this)"><span class="icon">📦</span> Tambah Kotak</li>
-        <li onclick="switchPanel('panelGaleri', this)"><span class="icon">📸</span> Galeri Gowes</li>
-        <li onclick="switchPanel('panelHOF', this)"><span class="icon">🏆</span> Hall Of Fame</li>
         <li onclick="switchPanel('panelKelola', this)"><span class="icon">📋</span> Kelola Konten</li>
       </ul>
       <div class="sidebar-footer">
@@ -248,7 +246,6 @@
           <label>📌 Judul Kotak (untuk popup)</label>
           <input type="text" id="boxTitle" placeholder="Contoh: Prestasi Tim 2024">
         </div>
-
         <div class="form-group">
           <label>🎨 Warna Background</label>
           <div class="color-input">
@@ -441,67 +438,57 @@
         </div>
       </div>
 
-      <!-- ===== PANEL GALERI GOWES (Quick Add) ===== -->
-      <div class="admin-panel" id="panelGaleri">
-        <h2>📸 Galeri Gowes - Tambah Cepat</h2>
-        <p style="color:#aaa; margin-bottom:20px; font-size:14px;">Tambahkan foto gowes dengan cepat. Bisa juga pakai panel Teks/Tombol/Gambar/Kotak dan pilih target "Galeri Gowes".</p>
-        
-        <div class="form-group">
-          <label>📁 Pilih Foto</label>
-          <input type="file" id="galeriFile" accept="image/*" multiple>
-          <small>Bisa pilih banyak foto sekaligus</small>
-        </div>
-        <div class="form-group">
-          <label>📝 Caption (Opsional)</label>
-          <input type="text" id="galeriCaption" placeholder="Contoh: Gowes pagi di Malioboro">
-        </div>
-        <div class="form-group">
-          <label>🎨 Warna Caption</label>
-          <div class="color-input">
-            <input type="color" id="galeriCaptionColor" value="#ffffff">
-            <input type="text" id="galeriCaptionColorHex" value="#ffffff">
-          </div>
-        </div>
-        <button class="btn-submit" onclick="addGaleriPhotos()">📸 UPLOAD FOTO</button>
-
-        <div class="data-section">
-          <h3>📋 Daftar Foto Galeri</h3>
-          <div id="galeriList" class="galeri-grid-preview"></div>
-        </div>
-      </div>
-
-      <!-- ===== PANEL HALL OF FAME ===== -->
-      <div class="admin-panel" id="panelHOF">
-        <h2>🏆 Hall Of Fame - Tambah Cepat</h2>
-        <p style="color:#aaa; margin-bottom:20px; font-size:14px;">Tambahkan anggota/pembalap berprestasi. Bisa juga pakai panel lain dan pilih target "Hall Of Fame".</p>
-        
-        <div class="form-group">
-          <label>📁 Foto Pembalap</label>
-          <input type="file" id="hofImage" accept="image/*">
-        </div>
-        <div class="form-group">
-          <label>👤 Nama</label>
-          <input type="text" id="hofName" placeholder="Nama pembalap">
-        </div>
-        <div class="form-group">
-          <label>🏅 Prestasi / Gelar</label>
-          <input type="text" id="hofTitle" placeholder="Contoh: Juara 1 Night Race 2024">
-        </div>
-        <div class="form-group">
-          <label>📝 Deskripsi (Opsional)</label>
-          <textarea id="hofDesc" placeholder="Deskripsi singkat..."></textarea>
-        </div>
-        <button class="btn-submit" onclick="addHOFMember()">🏆 TAMBAH ANGGOTA</button>
-
-        <div class="data-section">
-          <h3>📋 Daftar Hall Of Fame</h3>
-          <div id="hofList" class="hof-list-preview"></div>
-        </div>
-      </div>
-
-      <!-- ===== PANEL KELOLA (dengan Edit & Reorder) ===== -->
+      <!-- ===== PANEL KELOLA (dengan Quick Add Galeri & HOF) ===== -->
       <div class="admin-panel" id="panelKelola">
         <h2>📋 Kelola Semua Konten</h2>
+        
+        <!-- Quick Add Buttons -->
+        <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+          <button class="btn-submit" style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); font-size: 12px; padding: 10px 20px;" onclick="showQuickAdd('galeri')">📸 Quick Add Galeri</button>
+          <button class="btn-submit" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); font-size: 12px; padding: 10px 20px;" onclick="showQuickAdd('hof')">🏆 Quick Add HOF</button>
+        </div>
+
+        <!-- Quick Add Form (Hidden by default) -->
+        <div id="quickAddForm" style="display: none; background: rgba(228,198,59,0.1); border: 2px solid #e4c63b; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+          <h3 style="color: #e4c63b; margin-top: 0;" id="quickAddTitle">Quick Add</h3>
+          
+          <!-- Galeri Quick Add -->
+          <div id="galeriQuickAdd" style="display: none;">
+            <div class="form-group">
+              <label>📁 Pilih Foto (bisa banyak)</label>
+              <input type="file" id="quickGaleriFile" accept="image/*" multiple>
+            </div>
+            <div class="form-group">
+              <label>📝 Caption (Opsional)</label>
+              <input type="text" id="quickGaleriCaption" placeholder="Keterangan foto">
+            </div>
+            <button class="btn-submit" onclick="executeQuickAddGaleri()">📸 Upload ke Galeri</button>
+            <button class="btn-cancel" onclick="hideQuickAdd()" style="margin-left: 10px;">Batal</button>
+          </div>
+
+          <!-- HOF Quick Add -->
+          <div id="hofQuickAdd" style="display: none;">
+            <div class="form-group">
+              <label>📁 Foto Pembalap</label>
+              <input type="file" id="quickHOFImage" accept="image/*">
+            </div>
+            <div class="form-group">
+              <label>👤 Nama</label>
+              <input type="text" id="quickHOFName" placeholder="Nama pembalap">
+            </div>
+            <div class="form-group">
+              <label>🏅 Prestasi / Gelar</label>
+              <input type="text" id="quickHOFTitle" placeholder="Contoh: Juara 1 Night Race 2024">
+            </div>
+            <div class="form-group">
+              <label>📝 Deskripsi (Opsional)</label>
+              <textarea id="quickHOFDesc" placeholder="Deskripsi singkat..."></textarea>
+            </div>
+            <button class="btn-submit" onclick="executeQuickAddHOF()">🏆 Tambah ke HOF</button>
+            <button class="btn-cancel" onclick="hideQuickAdd()" style="margin-left: 10px;">Batal</button>
+          </div>
+        </div>
+
         <div class="form-group">
           <label>🔍 Filter Halaman</label>
           <select id="filterPage" onchange="renderManageTable()">
@@ -531,7 +518,7 @@
     </main>
   </div>
 
-  <!-- ===== POPUP PREVIEW KOTAK ===== -->
+  <!-- POPUP KOTAK -->
   <div class="box-popup-overlay" id="boxPopupOverlay" onclick="closeBoxPopup(event)">
     <div class="box-popup-content" id="boxPopupContent" onclick="event.stopPropagation()">
       <button class="box-popup-close" onclick="closeBoxPopup()">✕</button>
@@ -544,7 +531,7 @@
     let appData = { contents: { beranda: [], sepeda: [], info: [], galeri: [], hof: [] } };
     let selectedAlignments = { textAlign: 'left', imageAlign: 'center', boxAlign: 'left', buttonAlign: 'center', childTextAlign: 'left' };
     let currentBoxChildren = [];
-    let editingId = null; // Untuk mode edit
+    let editingId = null;
     let editingPage = null;
 
     function loadData() {
@@ -562,8 +549,6 @@
         document.getElementById('loginWrapper').style.display = 'none';
         document.getElementById('adminDashboard').style.display = 'block';
         renderManageTable();
-        renderGaleriList();
-        renderHOFList();
       } else {
         document.getElementById('loginError').textContent = '❌ Password salah!';
       }
@@ -588,19 +573,20 @@
         'panelTombol': ['🔘 Tambah Tombol', 'Tambah Tombol'],
         'panelGambar': ['🖼️ Tambah Gambar', 'Tambah Gambar'],
         'panelKotak': ['📦 Tambah Kotak', 'Tambah Kotak'],
-        'panelGaleri': ['📸 Galeri Gowes', 'Galeri Gowes'],
-        'panelHOF': ['🏆 Hall Of Fame', 'Hall Of Fame'],
         'panelKelola': ['📋 Kelola Konten', 'Kelola Konten']
       };
       document.getElementById('panelTitle').textContent = titles[panelId][0];
       document.getElementById('breadcrumbCurrent').textContent = titles[panelId][1];
       
-      if (panelId === 'panelKelola') renderManageTable();
-      if (panelId === 'panelKotak') {
-        if (!editingId) { currentBoxChildren = []; renderChildrenList(); updateBoxPreview(); }
+      if (panelId === 'panelKelola') {
+        renderManageTable();
+        hideQuickAdd();
       }
-      if (panelId === 'panelGaleri') renderGaleriList();
-      if (panelId === 'panelHOF') renderHOFList();
+      if (panelId === 'panelKotak' && !editingId) {
+        currentBoxChildren = [];
+        renderChildrenList();
+        updateBoxPreview();
+      }
     }
 
     function selectAlign(group, btn) {
@@ -616,7 +602,6 @@
       selectedAlignments[group] = btn.dataset.align;
     }
 
-    // ===== FIND ITEM =====
     function findItem(id) {
       for (let page in appData.contents) {
         const idx = appData.contents[page].findIndex(item => item.id === id);
@@ -625,7 +610,7 @@
       return null;
     }
 
-    // ===== TAMBAH/EDIT TEKS =====
+    // ===== TAMBAH TEKS =====
     function addText() {
       const category = document.getElementById('textCategory').value;
       const content = document.getElementById('textContent').value.trim();
@@ -656,7 +641,7 @@
         data.id = Date.now();
         appData.contents[target].push(data);
         saveData();
-        alert('✅ Teks ditambahkan!');
+        alert('✅ Teks ditambahkan ke ' + target + '!');
       }
       
       document.getElementById('textContent').value = '';
@@ -666,7 +651,7 @@
       renderManageTable();
     }
 
-    // ===== TAMBAH/EDIT TOMBOL =====
+    // ===== TAMBAH TOMBOL =====
     function addButton() {
       const label = document.getElementById('buttonLabel').value.trim();
       const link = document.getElementById('buttonLink').value.trim();
@@ -699,7 +684,7 @@
           data.id = Date.now();
           appData.contents[target].push(data);
           saveData();
-          alert('✅ Tombol ditambahkan!');
+          alert('✅ Tombol ditambahkan ke ' + target + '!');
         }
         document.getElementById('buttonLabel').value = '';
         document.getElementById('buttonLink').value = '';
@@ -716,7 +701,7 @@
       }
     }
 
-    // ===== TAMBAH/EDIT GAMBAR =====
+    // ===== TAMBAH GAMBAR =====
     function addImage() {
       const fileInput = document.getElementById('imageFile');
       const target = document.getElementById('imageTarget').value;
@@ -742,7 +727,7 @@
           data.id = Date.now();
           appData.contents[target].push(data);
           saveData();
-          alert('✅ Gambar ditambahkan!');
+          alert('✅ Gambar ditambahkan ke ' + target + '!');
         }
         fileInput.value = '';
         document.getElementById('imageCaption').value = '';
@@ -766,119 +751,7 @@
       }
     }
 
-    // ===== GALERI GOWES =====
-    function addGaleriPhotos() {
-      const fileInput = document.getElementById('galeriFile');
-      const caption = document.getElementById('galeriCaption').value.trim();
-      const captionColor = document.getElementById('galeriCaptionColorHex').value;
-
-      if (!fileInput.files[0]) { alert('⚠️ Pilih foto!'); return; }
-
-      const files = Array.from(fileInput.files);
-      let loaded = 0;
-
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          appData.contents.galeri.push({
-            id: Date.now() + loaded,
-            type: 'image',
-            src: e.target.result,
-            caption: caption,
-            captionColor: captionColor,
-            align: 'center',
-            link: ''
-          });
-          loaded++;
-          if (loaded === files.length) {
-            saveData();
-            fileInput.value = '';
-            document.getElementById('galeriCaption').value = '';
-            alert(`✅ ${files.length} foto ditambahkan ke Galeri!`);
-            renderGaleriList();
-            renderManageTable();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderGaleriList() {
-      const list = document.getElementById('galeriList');
-      if (!list) return;
-      const items = appData.contents.galeri || [];
-      if (items.length === 0) {
-        list.innerHTML = '<p style="color:#888;">Belum ada foto.</p>';
-        return;
-      }
-      list.innerHTML = items.map(item => `
-        <div class="galeri-item">
-          <img src="${item.src}" alt="${escapeHtml(item.caption)}">
-          <div class="galeri-item-info">
-            <p>${escapeHtml(item.caption || 'Tanpa caption')}</p>
-            <button class="btn-delete-small" onclick="deleteContent(${item.id})">🗑️</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ===== HALL OF FAME =====
-    function addHOFMember() {
-      const fileInput = document.getElementById('hofImage');
-      const name = document.getElementById('hofName').value.trim();
-      const title = document.getElementById('hofTitle').value.trim();
-      const desc = document.getElementById('hofDesc').value.trim();
-
-      if (!name || !title) { alert('⚠️ Nama dan Prestasi wajib!'); return; }
-
-      const saveMember = (src) => {
-        appData.contents.hof.push({
-          id: Date.now(),
-          type: 'hof',
-          imageSrc: src,
-          name, title, desc
-        });
-        saveData();
-        fileInput.value = '';
-        document.getElementById('hofName').value = '';
-        document.getElementById('hofTitle').value = '';
-        document.getElementById('hofDesc').value = '';
-        alert('✅ Anggota Hall Of Fame ditambahkan!');
-        renderHOFList();
-        renderManageTable();
-      };
-
-      if (fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => saveMember(e.target.result);
-        reader.readAsDataURL(fileInput.files[0]);
-      } else {
-        saveMember(null);
-      }
-    }
-
-    function renderHOFList() {
-      const list = document.getElementById('hofList');
-      if (!list) return;
-      const items = appData.contents.hof || [];
-      if (items.length === 0) {
-        list.innerHTML = '<p style="color:#888;">Belum ada anggota.</p>';
-        return;
-      }
-      list.innerHTML = items.map(item => `
-        <div class="hof-item">
-          ${item.imageSrc ? `<img src="${item.imageSrc}" alt="${escapeHtml(item.name)}">` : '<div class="hof-no-img">👤</div>'}
-          <div class="hof-item-info">
-            <h4>${escapeHtml(item.name)}</h4>
-            <p class="hof-title">🏅 ${escapeHtml(item.title)}</p>
-            ${item.desc ? `<p class="hof-desc">${escapeHtml(item.desc)}</p>` : ''}
-            <button class="btn-delete-small" onclick="deleteContent(${item.id})">🗑️</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ===== KOTAK: CHILD FORMS =====
+    // ===== KOTAK =====
     function showChildForm(type) {
       hideChildForms();
       if (type === 'text') document.getElementById('childTextForm').style.display = 'block';
@@ -1024,7 +897,7 @@
         data.id = Date.now();
         appData.contents[target].push(data);
         saveData();
-        alert('✅ Kotak disimpan!');
+        alert('✅ Kotak disimpan ke ' + target + '!');
       }
 
       currentBoxChildren = [];
@@ -1043,11 +916,9 @@
       editingPage = found.page;
       const item = found.item;
 
-      // Ubah judul panel
       document.getElementById('panelTitle').textContent = `✏️ Edit ${item.type === 'text' ? 'Teks' : item.type === 'button' ? 'Tombol' : item.type === 'image' ? 'Gambar' : item.type === 'box' ? 'Kotak' : 'Konten'}`;
       document.getElementById('breadcrumbCurrent').textContent = 'Edit Konten';
 
-      // Pindah ke panel yang sesuai
       document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.sidebar-menu li').forEach(t => t.classList.remove('active'));
 
@@ -1115,7 +986,6 @@
 
     function setAlignButton(group, align) {
       selectedAlignments[group] = align;
-      // Cari panel yang aktif dan set tombol
       const activePanel = document.querySelector('.admin-panel.active');
       if (activePanel) {
         const btns = activePanel.querySelectorAll(`.align-btn[data-align="${align}"]`);
@@ -1133,12 +1003,6 @@
       document.getElementById('btnButtonSubmit').textContent = '✨ TAMBAH TOMBOL';
       document.getElementById('btnImageSubmit').textContent = '📤 UPLOAD';
       document.getElementById('btnBoxSubmit').textContent = '📦 SIMPAN KOTAK';
-    }
-
-    function cancelEdit() {
-      resetEditMode();
-      currentBoxChildren = [];
-      switchPanel('panelKelola', document.querySelector('.sidebar-menu li:last-child'));
     }
 
     // ===== REORDER =====
@@ -1164,9 +1028,95 @@
       }
       saveData();
       renderManageTable();
-      renderGaleriList();
-      renderHOFList();
       if (editingId === id) resetEditMode();
+    }
+
+    // ===== QUICK ADD =====
+    function showQuickAdd(type) {
+      document.getElementById('quickAddForm').style.display = 'block';
+      document.getElementById('galeriQuickAdd').style.display = 'none';
+      document.getElementById('hofQuickAdd').style.display = 'none';
+      
+      if (type === 'galeri') {
+        document.getElementById('quickAddTitle').textContent = '📸 Quick Add - Galeri Gowes';
+        document.getElementById('galeriQuickAdd').style.display = 'block';
+      } else if (type === 'hof') {
+        document.getElementById('quickAddTitle').textContent = '🏆 Quick Add - Hall Of Fame';
+        document.getElementById('hofQuickAdd').style.display = 'block';
+      }
+    }
+
+    function hideQuickAdd() {
+      document.getElementById('quickAddForm').style.display = 'none';
+    }
+
+    function executeQuickAddGaleri() {
+      const fileInput = document.getElementById('quickGaleriFile');
+      const caption = document.getElementById('quickGaleriCaption').value.trim();
+      
+      if (!fileInput.files[0]) { alert('⚠️ Pilih foto!'); return; }
+
+      const files = Array.from(fileInput.files);
+      let loaded = 0;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          appData.contents.galeri.push({
+            id: Date.now() + loaded,
+            type: 'image',
+            src: e.target.result,
+            caption: caption,
+            captionColor: '#333333',
+            align: 'center',
+            link: ''
+          });
+          loaded++;
+          if (loaded === files.length) {
+            saveData();
+            fileInput.value = '';
+            document.getElementById('quickGaleriCaption').value = '';
+            alert(`✅ ${files.length} foto ditambahkan ke Galeri!`);
+            hideQuickAdd();
+            renderManageTable();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function executeQuickAddHOF() {
+      const fileInput = document.getElementById('quickHOFImage');
+      const name = document.getElementById('quickHOFName').value.trim();
+      const title = document.getElementById('quickHOFTitle').value.trim();
+      const desc = document.getElementById('quickHOFDesc').value.trim();
+
+      if (!name || !title) { alert('⚠️ Nama dan Prestasi wajib!'); return; }
+
+      const saveMember = (src) => {
+        appData.contents.hof.push({
+          id: Date.now(),
+          type: 'hof',
+          imageSrc: src,
+          name, title, desc
+        });
+        saveData();
+        fileInput.value = '';
+        document.getElementById('quickHOFName').value = '';
+        document.getElementById('quickHOFTitle').value = '';
+        document.getElementById('quickHOFDesc').value = '';
+        alert('✅ Anggota Hall Of Fame ditambahkan!');
+        hideQuickAdd();
+        renderManageTable();
+      };
+
+      if (fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => saveMember(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveMember(null);
+      }
     }
 
     // ===== POPUP KOTAK =====
@@ -1339,7 +1289,6 @@
 
     // ===== EVENT LISTENERS =====
     document.addEventListener('DOMContentLoaded', () => {
-      // Text
       ['textColorPicker','textColorHex'].forEach(id => {
         document.getElementById(id).addEventListener('input', function() {
           const other = id.includes('Picker') ? 'textColorHex' : 'textColorPicker';
@@ -1352,7 +1301,6 @@
       document.getElementById('textFont').addEventListener('change', updateTextPreview);
       ['textBold','textItalic','textUnderline'].forEach(id => document.getElementById(id).addEventListener('change', updateTextPreview));
 
-      // Button
       ['btnTextColorPicker','btnTextColorHex'].forEach(id => {
         document.getElementById(id).addEventListener('input', function() {
           const other = id.includes('Picker') ? 'btnTextColorHex' : 'btnTextColorPicker';
@@ -1370,7 +1318,6 @@
       document.getElementById('buttonLabel').addEventListener('input', updateButtonPreview);
       document.querySelectorAll('input[name="buttonShape"]').forEach(r => r.addEventListener('change', updateButtonPreview));
 
-      // Image
       ['captionColorPicker','captionColorHex'].forEach(id => {
         document.getElementById(id).addEventListener('input', function() {
           const other = id.includes('Picker') ? 'captionColorHex' : 'captionColorPicker';
@@ -1381,7 +1328,6 @@
       document.getElementById('imageFile').addEventListener('change', updateImagePreview);
       document.getElementById('imageCaption').addEventListener('input', updateImagePreview);
 
-      // Box
       ['boxBgColor','boxBgColorHex'].forEach(id => {
         document.getElementById(id).addEventListener('input', function() {
           const other = id.includes('Color') && !id.includes('Hex') ? 'boxBgColorHex' : 'boxBgColor';
@@ -1399,7 +1345,6 @@
       ['boxBorderWidth','boxBorderRadius','boxPadding'].forEach(id => document.getElementById(id).addEventListener('input', updateBoxPreview));
       document.getElementById('boxTitle').addEventListener('input', updateBoxPreview);
 
-      // Child text
       ['childTextColorPicker','childTextColorHex'].forEach(id => {
         document.getElementById(id).addEventListener('input', function() {
           const other = id.includes('Picker') ? 'childTextColorHex' : 'childTextColorPicker';
@@ -1425,14 +1370,6 @@
         });
       });
 
-      // Galeri caption color
-      ['galeriCaptionColor','galeriCaptionColorHex'].forEach(id => {
-        document.getElementById(id).addEventListener('input', function() {
-          const other = id.includes('Hex') ? 'galeriCaptionColor' : 'galeriCaptionColorHex';
-          document.getElementById(other).value = this.value;
-        });
-      });
-
       updateTextPreview();
       updateButtonPreview();
       updateImagePreview();
@@ -1442,4 +1379,4 @@
     loadData();
   </script>
 </body>
-              </html>
+          </html>
