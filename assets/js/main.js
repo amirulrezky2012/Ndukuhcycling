@@ -10,50 +10,54 @@ function loadData() {
     try {
       const parsed = JSON.parse(saved);
       appData.contents = parsed.contents || { beranda: [], sepeda: [], info: [], galeri: [], hof: [] };
-      console.log('Website data loaded:', appData.contents);
+      console.log('✅ Data loaded:', appData.contents);
     } catch(e) { 
-      console.error('Error loading data:', e); 
+      console.error('❌ Error loading data:', e); 
     }
   }
 }
 
+// ===== RENDER KONTEN =====
 function renderContent(pageName) {
   const container = document.getElementById('dynamicContent');
-  if (!container) return;
+  if (!container) {
+    console.error('❌ Container #dynamicContent tidak ditemukan!');
+    return;
+  }
+  
   const items = appData.contents[pageName] || [];
-
-  console.log('Rendering page:', pageName, 'with items:', items);
+  console.log('🎨 Rendering page:', pageName, 'with', items.length, 'items');
 
   if (items.length === 0) {
     container.innerHTML = '<div class="empty-state">Belum ada konten di halaman ini.</div>';
     return;
   }
 
-  // Untuk halaman galeri dan hof, gunakan layout grid
+  // Render berdasarkan tipe halaman
   if (pageName === 'galeri') {
     renderGaleriLayout(container, items);
   } else if (pageName === 'hof') {
     renderHOFLayout(container, items);
   } else {
-    // Halaman biasa (beranda, sepeda, info)
     let html = '';
     items.forEach(item => { html += renderItem(item); });
     container.innerHTML = html;
   }
 
-  // Tambah click handler untuk kotak yang clickable
+  // Pasang event listener untuk kotak yang bisa diklik
   setTimeout(() => {
     document.querySelectorAll('.clickable-box').forEach(box => {
-      box.addEventListener('click', function() {
+      box.addEventListener('click', function(e) {
+        e.preventDefault();
         const id = parseInt(this.dataset.boxId);
-        console.log('Box clicked, id:', id);
+        console.log('🖱️ Box clicked, id:', id);
         openBoxPopup(id);
       });
     });
   }, 100);
 }
 
-// Render layout galeri dengan grid
+// ===== RENDER GALERI =====
 function renderGaleriLayout(container, items) {
   let html = '<div class="galeri-grid">';
   
@@ -76,9 +80,10 @@ function renderGaleriLayout(container, items) {
   
   html += '</div>';
   container.innerHTML = html;
+  console.log('✅ Galeri rendered');
 }
 
-// Render layout HOF dengan grid
+// ===== RENDER HOF =====
 function renderHOFLayout(container, items) {
   let html = '<div class="hof-grid">';
   
@@ -98,8 +103,10 @@ function renderHOFLayout(container, items) {
   
   html += '</div>';
   container.innerHTML = html;
+  console.log('✅ HOF rendered');
 }
 
+// ===== RENDER ITEM =====
 function renderItem(item) {
   if (item.type === 'text') return renderText(item);
   if (item.type === 'button') return renderButton(item);
@@ -184,10 +191,16 @@ function renderHOF(item) {
 
 // ===== POPUP KOTAK =====
 function openBoxPopup(id) {
-  console.log('Opening popup for box id:', id);
+  console.log('🔓 Opening popup for box id:', id);
+  
   const item = findItemById(id);
-  if (!item || item.type !== 'box') {
-    console.error('Box not found:', id);
+  if (!item) {
+    console.error('❌ Item tidak ditemukan dengan id:', id);
+    alert('Kotak tidak ditemukan!');
+    return;
+  }
+  if (item.type !== 'box') {
+    console.error('❌ Item bukan kotak:', item.type);
     return;
   }
 
@@ -212,8 +225,9 @@ function openBoxPopup(id) {
     overlay.innerHTML = `<div class="box-popup-content" onclick="event.stopPropagation()">${html}</div>`;
     overlay.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    console.log('✅ Popup opened');
   } else {
-    console.error('Popup overlay not found!');
+    console.error('❌ Overlay popup tidak ditemukan!');
   }
 }
 
@@ -236,13 +250,17 @@ function closeBoxPopup() {
   if (overlay) {
     overlay.style.display = 'none';
     document.body.style.overflow = 'auto';
+    console.log('✅ Popup closed');
   }
 }
 
 function findItemById(id) {
   for (let page in appData.contents) {
     const item = appData.contents[page].find(i => i.id === id);
-    if (item) return item;
+    if (item) {
+      console.log('🔍 Found item in page:', page);
+      return item;
+    }
   }
   return null;
 }
