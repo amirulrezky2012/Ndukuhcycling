@@ -6,7 +6,6 @@
   <title>Galeri Gowes - Ndukuh Cycling</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <style>
-    /* Tombol menu transparan tanpa border, tetap kotak */
     .menu-only-header .icon-box {
       border: 2px solid transparent !important;
       background: transparent !important;
@@ -29,11 +28,7 @@
 </head>
 <body>
   <div class="inner-page">
-    <!-- Header dengan class khusus agar tombol menu transparan -->
     <header class="menu-only-header">
-      <!-- TOMBOL EXIT SUDAH DIHAPUS -->
-      
-      <!-- Hanya tombol menu, kotak tapi transparan tanpa border -->
       <div class="icon-box" onclick="toggleMenu('dropdownMenu')">
         <img src="../assets/ikon/menu.png" alt="Menu">
       </div>
@@ -49,12 +44,10 @@
 
     <nav class="navbar">
       <h2>📸 Galeri Gowes</h2>
-      <p style="font-weight: normal; font-size: 14px; color: #666; font-family: 'Poppins', sans-serif;">Dokumentasi perjalanan dan kegiatan bersepeda tim Ndukuh Cycling.</p>
+      <p style="font-weight: normal; font-size: 14px; color: #666; font-family: 'Poppins', sans-serif;">Dokumentasi perjalanan dan kegiatan gowes tim Ndukuh Cycling.</p>
     </nav>
 
-    <div id="dynamicContent" class="dynamic-content">
-      <div class="galeri-grid" id="galeriGrid"></div>
-    </div>
+    <div id="dynamicContent" class="dynamic-content"></div>
   </div>
 
   <div class="box-popup-overlay" id="boxPopupOverlay" onclick="closeBoxPopup(event)"></div>
@@ -62,31 +55,7 @@
   <script src="../assets/js/main.js"></script>
   <script>
     function backToLanding() { window.location.href = '../'; }
-    
-    function renderGaleriPage() {
-      const items = appData.contents.galeri || [];
-      const grid = document.getElementById('galeriGrid');
-      
-      if (items.length === 0) {
-        grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">Belum ada foto di galeri.</div>';
-        return;
-      }
-      
-      let html = '';
-      items.forEach(item => {
-        if (item.type === 'image') {
-          html += `<div class="galeri-card">
-            <img src="${item.src}" alt="${escapeHtml(item.caption)}">
-            ${item.caption ? `<p style="color:${item.captionColor||'#333'}">${escapeHtml(item.caption)}</p>` : ''}
-          </div>`;
-        } else {
-          html += renderItem(item);
-        }
-      });
-      grid.innerHTML = html;
-    }
-    
-    renderGaleriPage();
+    renderContent('galeri');
     highlightActiveMenu();
   </script>
 </body>
