@@ -20,23 +20,76 @@ function renderContent(pageName) {
   const items = appData.contents[pageName] || [];
 
   if (items.length === 0) {
-    container.innerHTML = '<div class="empty-state">Belum ada konten.</div>';
+    container.innerHTML = '<div class="empty-state">Belum ada konten di halaman ini.</div>';
     return;
   }
 
-  let html = '';
-  items.forEach(item => { html += renderItem(item); });
-  container.innerHTML = html;
+  // Untuk halaman galeri dan hof, gunakan layout grid
+  if (pageName === 'galeri') {
+    renderGaleriLayout(container, items);
+  } else if (pageName === 'hof') {
+    renderHOFLayout(container, items);
+  } else {
+    // Halaman biasa (beranda, sepeda, info)
+    let html = '';
+    items.forEach(item => { html += renderItem(item); });
+    container.innerHTML = html;
+  }
 
   // Tambah click handler untuk kotak yang clickable
-  if (pageName) {
-    document.querySelectorAll('.clickable-box').forEach(box => {
-      box.addEventListener('click', function() {
-        const id = parseInt(this.dataset.boxId);
-        openBoxPopup(id);
-      });
+  document.querySelectorAll('.clickable-box').forEach(box => {
+    box.addEventListener('click', function() {
+      const id = parseInt(this.dataset.boxId);
+      openBoxPopup(id);
     });
-  }
+  });
+}
+
+// Render layout galeri dengan grid
+function renderGaleriLayout(container, items) {
+  let html = '<div class="galeri-grid">';
+  
+  items.forEach(item => {
+    if (item.type === 'image') {
+      html += `<div class="galeri-card">
+        <img src="${item.src}" alt="${escapeHtml(item.caption)}">
+        ${item.caption ? `<p style="color:${item.captionColor||'#333'}">${escapeHtml(item.caption)}</p>` : ''}
+      </div>`;
+    } else if (item.type === 'text') {
+      // Teks di galeri ditampilkan full width
+      html += `<div style="grid-column: 1/-1;">${renderText(item)}</div>`;
+    } else if (item.type === 'button') {
+      html += `<div style="grid-column: 1/-1;">${renderButton(item)}</div>`;
+    } else if (item.type === 'box') {
+      html += `<div style="grid-column: 1/-1;">${renderBox(item)}</div>`;
+    }
+  });
+  
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// Render layout HOF dengan grid
+function renderHOFLayout(container, items) {
+  let html = '<div class="hof-grid">';
+  
+  items.forEach(item => {
+    if (item.type === 'hof') {
+      html += renderHOF(item);
+    } else if (item.type === 'text') {
+      html += `<div style="grid-column: 1/-1;">${renderText(item)}</div>`;
+    } else if (item.type === 'button') {
+      html += `<div style="grid-column: 1/-1;">${renderButton(item)}</div>`;
+    } else if (item.type === 'image') {
+      // Gambar biasa di HOF juga ditampilkan
+      html += `<div style="grid-column: 1/-1;">${renderImage(item)}</div>`;
+    } else if (item.type === 'box') {
+      html += `<div style="grid-column: 1/-1;">${renderBox(item)}</div>`;
+    }
+  });
+  
+  html += '</div>';
+  container.innerHTML = html;
 }
 
 function renderItem(item) {
