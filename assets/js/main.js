@@ -10,7 +10,10 @@ function loadData() {
     try {
       const parsed = JSON.parse(saved);
       appData.contents = parsed.contents || { beranda: [], sepeda: [], info: [], galeri: [], hof: [] };
-    } catch(e) { console.error(e); }
+      console.log('Website data loaded:', appData.contents);
+    } catch(e) { 
+      console.error('Error loading data:', e); 
+    }
   }
 }
 
@@ -18,6 +21,8 @@ function renderContent(pageName) {
   const container = document.getElementById('dynamicContent');
   if (!container) return;
   const items = appData.contents[pageName] || [];
+
+  console.log('Rendering page:', pageName, 'with items:', items);
 
   if (items.length === 0) {
     container.innerHTML = '<div class="empty-state">Belum ada konten di halaman ini.</div>';
@@ -37,12 +42,15 @@ function renderContent(pageName) {
   }
 
   // Tambah click handler untuk kotak yang clickable
-  document.querySelectorAll('.clickable-box').forEach(box => {
-    box.addEventListener('click', function() {
-      const id = parseInt(this.dataset.boxId);
-      openBoxPopup(id);
+  setTimeout(() => {
+    document.querySelectorAll('.clickable-box').forEach(box => {
+      box.addEventListener('click', function() {
+        const id = parseInt(this.dataset.boxId);
+        console.log('Box clicked, id:', id);
+        openBoxPopup(id);
+      });
     });
-  });
+  }, 100);
 }
 
 // Render layout galeri dengan grid
@@ -56,12 +64,13 @@ function renderGaleriLayout(container, items) {
         ${item.caption ? `<p style="color:${item.captionColor||'#333'}">${escapeHtml(item.caption)}</p>` : ''}
       </div>`;
     } else if (item.type === 'text') {
-      // Teks di galeri ditampilkan full width
       html += `<div style="grid-column: 1/-1;">${renderText(item)}</div>`;
     } else if (item.type === 'button') {
       html += `<div style="grid-column: 1/-1;">${renderButton(item)}</div>`;
     } else if (item.type === 'box') {
       html += `<div style="grid-column: 1/-1;">${renderBox(item)}</div>`;
+    } else if (item.type === 'hof') {
+      html += `<div style="grid-column: 1/-1;">${renderHOF(item)}</div>`;
     }
   });
   
@@ -81,7 +90,6 @@ function renderHOFLayout(container, items) {
     } else if (item.type === 'button') {
       html += `<div style="grid-column: 1/-1;">${renderButton(item)}</div>`;
     } else if (item.type === 'image') {
-      // Gambar biasa di HOF juga ditampilkan
       html += `<div style="grid-column: 1/-1;">${renderImage(item)}</div>`;
     } else if (item.type === 'box') {
       html += `<div style="grid-column: 1/-1;">${renderBox(item)}</div>`;
@@ -176,8 +184,12 @@ function renderHOF(item) {
 
 // ===== POPUP KOTAK =====
 function openBoxPopup(id) {
+  console.log('Opening popup for box id:', id);
   const item = findItemById(id);
-  if (!item || item.type !== 'box') return;
+  if (!item || item.type !== 'box') {
+    console.error('Box not found:', id);
+    return;
+  }
 
   let html = `<div class="popup-header">
     <h2>${escapeHtml(item.title || 'Detail')}</h2>
@@ -195,13 +207,14 @@ function openBoxPopup(id) {
 
   html += '</div>';
 
-  document.getElementById('boxPopupOverlay').innerHTML = `
-    <div class="box-popup-content" onclick="event.stopPropagation()">
-      ${html}
-    </div>
-  `;
-  document.getElementById('boxPopupOverlay').style.display = 'flex';
-  document.body.style.overflow = 'hidden';
+  const overlay = document.getElementById('boxPopupOverlay');
+  if (overlay) {
+    overlay.innerHTML = `<div class="box-popup-content" onclick="event.stopPropagation()">${html}</div>`;
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  } else {
+    console.error('Popup overlay not found!');
+  }
 }
 
 function renderChildForPopup(child) {
@@ -219,8 +232,11 @@ function renderChildForPopup(child) {
 }
 
 function closeBoxPopup() {
-  document.getElementById('boxPopupOverlay').style.display = 'none';
-  document.body.style.overflow = 'auto';
+  const overlay = document.getElementById('boxPopupOverlay');
+  if (overlay) {
+    overlay.style.display = 'none';
+    document.body.style.overflow = 'auto';
+  }
 }
 
 function findItemById(id) {
