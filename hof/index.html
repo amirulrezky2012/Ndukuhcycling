@@ -6,7 +6,6 @@
   <title>Hall Of Fame - Ndukuh Cycling</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <style>
-    /* Tombol menu transparan tanpa border, tetap kotak */
     .menu-only-header .icon-box {
       border: 2px solid transparent !important;
       background: transparent !important;
@@ -29,11 +28,7 @@
 </head>
 <body>
   <div class="inner-page">
-    <!-- Header dengan class khusus agar tombol menu transparan -->
     <header class="menu-only-header">
-      <!-- TOMBOL EXIT SUDAH DIHAPUS -->
-      
-      <!-- Hanya tombol menu, kotak tapi transparan tanpa border -->
       <div class="icon-box" onclick="toggleMenu('dropdownMenu')">
         <img src="../assets/ikon/menu.png" alt="Menu">
       </div>
@@ -49,12 +44,10 @@
 
     <nav class="navbar">
       <h2>🏆 Hall Of Fame</h2>
-      <p style="font-weight: normal; font-size: 14px; color: #666; font-family: 'Poppins', sans-serif;">Kejuaraan, prestasi, dan kemenangan yang di raih oleh anggota dan tim Ndukuh Cycling.</p>
+      <p style="font-weight: normal; font-size: 14px; color: #666; font-family: 'Poppins', sans-serif;">Anggota berprestasi yang telah mengharumkan nama Ndukuh Cycling.</p>
     </nav>
 
-    <div id="dynamicContent" class="dynamic-content">
-      <div class="hof-grid" id="hofGrid"></div>
-    </div>
+    <div id="dynamicContent" class="dynamic-content"></div>
   </div>
 
   <div class="box-popup-overlay" id="boxPopupOverlay" onclick="closeBoxPopup(event)"></div>
@@ -62,24 +55,7 @@
   <script src="../assets/js/main.js"></script>
   <script>
     function backToLanding() { window.location.href = '../'; }
-    
-    function renderHOFPage() {
-      const items = appData.contents.hof || [];
-      const grid = document.getElementById('hofGrid');
-      
-      if (items.length === 0) {
-        grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">Belum ada anggota di Hall Of Fame.</div>';
-        return;
-      }
-      
-      let html = '';
-      items.forEach(item => {
-        html += renderItem(item);
-      });
-      grid.innerHTML = html;
-    }
-    
-    renderHOFPage();
+    renderContent('hof');
     highlightActiveMenu();
   </script>
 </body>
