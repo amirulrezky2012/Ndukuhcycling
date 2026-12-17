@@ -125,573 +125,719 @@
   <div class="box-popup-overlay" id="boxPopupOverlay" onclick="closeBoxPopup(event)"><div class="box-popup-content" id="boxPopupContent" onclick="event.stopPropagation()"><button class="box-popup-close" onclick="closeBoxPopup()">✕</button><div id="boxPopupBody"></div></div></div>
 
   <script>
-    const ADMIN_PASSWORD = 'admin123';
-    let appData = { contents: { beranda: [], sepeda: [], info: [], galeri: [], hof: [] } };
-    let selectedAlignments = { textAlign: 'left', imageAlign: 'center', boxAlign: 'left', buttonAlign: 'center', childTextAlign: 'left' };
-    let currentBoxChildren = [];
-    let editingId = null;
-    let editingPage = null;
+const ADMIN_PASSWORD = 'admin123';
+let appData = { contents: { beranda: [], sepeda: [], info: [], galeri: [], hof: [] } };
+let selectedAlignments = { textAlign: 'left', imageAlign: 'center', boxAlign: 'left', buttonAlign: 'center', childTextAlign: 'left' };
+let currentBoxChildren = [];
+let editingId = null;
+let editingPage = null;
 
-    function loadData() {
-      const saved = localStorage.getItem('ndukuData');
-      if (saved) {
-        try { 
-          appData.contents = JSON.parse(saved).contents || { beranda: [], sepeda: [], info: [], galeri: [], hof: [] };
-          console.log('✅ Data loaded:', appData.contents);
-        } catch(e) { console.error('❌ Error loading data:', e); }
+function loadData() {
+  try {
+    const saved = localStorage.getItem('ndukuData');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.contents) appData.contents = parsed.contents;
+    }
+  } catch(e) { alert('Error load: ' + e.message); }
+}
+
+function saveData() { 
+  try {
+    localStorage.setItem('ndukuData', JSON.stringify(appData));
+  } catch(e) { alert('Error save: ' + e.message); }
+}
+
+function loginAdmin() {
+  const pwd = document.getElementById('adminPassword').value;
+  if (pwd === ADMIN_PASSWORD) {
+    document.getElementById('loginWrapper').style.display = 'none';
+    document.getElementById('adminDashboard').style.display = 'block';
+    renderManageTable();
+  } else {
+    document.getElementById('loginError').textContent = '❌ Password salah!';
+  }
+}
+
+function logoutAdmin() {
+  if (confirm('Yakin keluar?')) {
+    document.getElementById('adminDashboard').style.display = 'none';
+    document.getElementById('loginWrapper').style.display = 'flex';
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('loginError').textContent = '';
+  }
+}
+
+function switchPanel(panelId, el) {
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-menu li').forEach(t => t.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  el.classList.add('active');
+  const titles = { 
+    'panelTeks': ['✍️ Tambah Teks', 'Tambah Teks'], 
+    'panelTombol': ['🔘 Tambah Tombol', 'Tambah Tombol'], 
+    'panelGambar': ['🖼️ Tambah Gambar', 'Tambah Gambar'], 
+    'panelKotak': ['📦 Tambah Kotak', 'Tambah Kotak'], 
+    'panelKelola': ['📋 Kelola Konten', 'Kelola Konten'] 
+  };
+  document.getElementById('panelTitle').textContent = titles[panelId][0];
+  document.getElementById('breadcrumbCurrent').textContent = titles[panelId][1];
+  if (panelId === 'panelKelola') { renderManageTable(); hideQuickAdd(); }
+  if (panelId === 'panelKotak' && !editingId) { currentBoxChildren = []; renderChildrenList(); updateBoxPreview(); }
+}
+
+function selectAlign(group, btn) { 
+  btn.parentElement.querySelectorAll('.align-btn').forEach(b => b.classList.remove('selected')); 
+  btn.classList.add('selected'); 
+  selectedAlignments[group] = btn.dataset.align; 
+  updateAllPreviews(); 
+}
+
+function selectChildAlign(group, btn) { 
+  btn.parentElement.querySelectorAll('.align-btn').forEach(b => b.classList.remove('selected')); 
+  btn.classList.add('selected'); 
+  selectedAlignments[group] = btn.dataset.align; 
+}
+
+function findItem(id) {
+  for (let page in appData.contents) {
+    const idx = appData.contents[page].findIndex(item => item.id === id);
+    if (idx !== -1) return { page, idx, item: appData.contents[page][idx] };
+  }
+  return null;
+}
+
+function addText() {
+  const category = document.getElementById('textCategory').value;
+  const content = document.getElementById('textContent').value.trim();
+  if (!content) { alert('⚠️ Isi teks wajib!'); return; }
+  
+  const target = document.getElementById('textTarget').value;
+  const data = { 
+    type: 'text', category, content, 
+    align: selectedAlignments.textAlign, 
+    color: document.getElementById('textColorHex').value, 
+    fontFamily: document.getElementById('textFont').value, 
+    listType: document.getElementById('textList').value, 
+    bold: document.getElementById('textBold').checked, 
+    italic: document.getElementById('textItalic').checked, 
+    underline: document.getElementById('textUnderline').checked 
+  };
+  
+  if (editingId && editingPage) {
+    const found = findItem(editingId);
+    if (found) { 
+      Object.assign(found.item, data); 
+      saveData(); 
+      alert('✅ Teks diperbarui!'); 
+      resetEditMode(); 
+    }
+  } else { 
+    data.id = Date.now(); 
+    appData.contents[target].push(data); 
+    saveData(); 
+    alert('✅ Teks ditambahkan ke ' + target + '!'); 
+  }
+  
+  document.getElementById('textContent').value = '';
+  document.getElementById('textBold').checked = false; 
+  document.getElementById('textItalic').checked = false; 
+  document.getElementById('textUnderline').checked = false;
+  renderManageTable();
+}
+
+function addButton() {
+  const label = document.getElementById('buttonLabel').value.trim();
+  const link = document.getElementById('buttonLink').value.trim();
+  if (!label) { alert('⚠️ Label wajib!'); return; }
+  if (!link) { alert('⚠️ Link wajib!'); return; }
+  
+  const target = document.getElementById('buttonTarget').value;
+  const imageFile = document.getElementById('buttonImage').files[0];
+  const shape = document.querySelector('input[name="buttonShape"]:checked').value;
+  const data = { 
+    type: 'button', label, link, 
+    textColor: document.getElementById('btnTextColorHex').value, 
+    bgColor: document.getElementById('btnBgColorHex').value, 
+    shape, align: selectedAlignments.buttonAlign 
+  };
+  
+  const saveBtn = (imageSrc) => {
+    data.imageSrc = imageSrc;
+    if (editingId && editingPage) {
+      const found = findItem(editingId);
+      if (found) { 
+        Object.assign(found.item, data); 
+        if (imageSrc) found.item.imageSrc = imageSrc; 
+        saveData(); 
+        alert('✅ Tombol diperbarui!'); 
+        resetEditMode(); 
       }
+    } else { 
+      data.id = Date.now(); 
+      appData.contents[target].push(data); 
+      saveData(); 
+      alert('✅ Tombol ditambahkan ke ' + target + '!'); 
+    }
+    document.getElementById('buttonLabel').value = ''; 
+    document.getElementById('buttonLink').value = ''; 
+    document.getElementById('buttonImage').value = '';
+    renderManageTable();
+  };
+  
+  if (imageFile) { 
+    const reader = new FileReader(); 
+    reader.onload = (e) => saveBtn(e.target.result); 
+    reader.readAsDataURL(imageFile); 
+  } else { saveBtn(null); }
+}
+
+function addImage() {
+  const fileInput = document.getElementById('imageFile');
+  const target = document.getElementById('imageTarget').value;
+  
+  const saveImg = (src) => {
+    const data = { 
+      type: 'image', src, 
+      caption: document.getElementById('imageCaption').value.trim(), 
+      captionColor: document.getElementById('captionColorHex').value, 
+      align: selectedAlignments.imageAlign, 
+      link: document.getElementById('imageLink').value.trim() 
+    };
+    
+    if (editingId && editingPage) {
+      const found = findItem(editingId);
+      if (found) { 
+        Object.assign(found.item, data); 
+        saveData(); 
+        alert('✅ Gambar diperbarui!'); 
+        resetEditMode(); 
+      }
+    } else { 
+      data.id = Date.now(); 
+      appData.contents[target].push(data); 
+      saveData(); 
+      alert('✅ Gambar ditambahkan ke ' + target + '!'); 
     }
     
-    function saveData() { 
-      localStorage.setItem('ndukuData', JSON.stringify(appData));
-      console.log('💾 Data saved:', appData.contents);
-    }
+    fileInput.value = ''; 
+    document.getElementById('imageCaption').value = ''; 
+    document.getElementById('imageLink').value = '';
+    renderManageTable();
+  };
+  
+  if (fileInput.files[0]) { 
+    const reader = new FileReader(); 
+    reader.onload = (e) => saveImg(e.target.result); 
+    reader.readAsDataURL(fileInput.files[0]); 
+  } else if (editingId) { 
+    const found = findItem(editingId); 
+    if (found && found.item.type === 'image') { saveImg(found.item.src); } 
+    else { alert('⚠️ Pilih gambar!'); } 
+  } else { alert('⚠️ Pilih gambar!'); }
+}
 
-    function loginAdmin() {
-      const pwd = document.getElementById('adminPassword').value;
-      if (pwd === ADMIN_PASSWORD) {
-        document.getElementById('loginWrapper').style.display = 'none';
-        document.getElementById('adminDashboard').style.display = 'block';
-        renderManageTable();
-      } else {
-        document.getElementById('loginError').textContent = '❌ Password salah!';
-      }
-    }
+function showChildForm(type) { 
+  hideChildForms(); 
+  if (type === 'text') document.getElementById('childTextForm').style.display = 'block'; 
+  if (type === 'button') document.getElementById('childButtonForm').style.display = 'block'; 
+  if (type === 'image') document.getElementById('childImageForm').style.display = 'block'; 
+}
 
-    function logoutAdmin() {
-      if (confirm('Yakin keluar?')) {
-        document.getElementById('adminDashboard').style.display = 'none';
-        document.getElementById('loginWrapper').style.display = 'flex';
-        document.getElementById('adminPassword').value = '';
-        document.getElementById('loginError').textContent = '';
-      }
-    }
+function hideChildForms() { 
+  document.getElementById('childTextForm').style.display = 'none'; 
+  document.getElementById('childButtonForm').style.display = 'none'; 
+  document.getElementById('childImageForm').style.display = 'none'; 
+}
 
-    function switchPanel(panelId, el) {
-      document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.sidebar-menu li').forEach(t => t.classList.remove('active'));
-      document.getElementById(panelId).classList.add('active');
-      el.classList.add('active');
-      const titles = { 'panelTeks': ['✍️ Tambah Teks', 'Tambah Teks'], 'panelTombol': ['🔘 Tambah Tombol', 'Tambah Tombol'], 'panelGambar': ['🖼️ Tambah Gambar', 'Tambah Gambar'], 'panelKotak': ['📦 Tambah Kotak', 'Tambah Kotak'], 'panelKelola': ['📋 Kelola Konten', 'Kelola Konten'] };
-      document.getElementById('panelTitle').textContent = titles[panelId][0];
-      document.getElementById('breadcrumbCurrent').textContent = titles[panelId][1];
-      if (panelId === 'panelKelola') { renderManageTable(); hideQuickAdd(); }
-      if (panelId === 'panelKotak' && !editingId) { currentBoxChildren = []; renderChildrenList(); updateBoxPreview(); }
-    }
-
-    function selectAlign(group, btn) { btn.parentElement.querySelectorAll('.align-btn').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); selectedAlignments[group] = btn.dataset.align; updateAllPreviews(); }
-    function selectChildAlign(group, btn) { btn.parentElement.querySelectorAll('.align-btn').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); selectedAlignments[group] = btn.dataset.align; }
-
-    function findItem(id) {
-      for (let page in appData.contents) {
-        const idx = appData.contents[page].findIndex(item => item.id === id);
-        if (idx !== -1) return { page, idx, item: appData.contents[page][idx] };
-      }
-      return null;
-    }
-
-    function addText() {
-      const category = document.getElementById('textCategory').value;
-      const content = document.getElementById('textContent').value.trim();
-      if (!content) { alert('⚠️ Isi teks wajib!'); return; }
-      
-      const target = document.getElementById('textTarget').value;
-      console.log('📝 Adding text to:', target);
-      
-      const data = { type: 'text', category, content, align: selectedAlignments.textAlign, color: document.getElementById('textColorHex').value, fontFamily: document.getElementById('textFont').value, listType: document.getElementById('textList').value, bold: document.getElementById('textBold').checked, italic: document.getElementById('textItalic').checked, underline: document.getElementById('textUnderline').checked };
-      
-      if (editingId && editingPage) {
-        const found = findItem(editingId);
-        if (found) { Object.assign(found.item, data); saveData(); alert('✅ Teks diperbarui!'); resetEditMode(); }
-      } else { 
-        data.id = Date.now(); 
-        appData.contents[target].push(data); 
-        saveData(); 
-        alert('✅ Teks ditambahkan ke ' + target + '!'); 
-      }
-      
-      document.getElementById('textContent').value = '';
-      document.getElementById('textBold').checked = false; 
-      document.getElementById('textItalic').checked = false; 
-      document.getElementById('textUnderline').checked = false;
-      renderManageTable();
-    }
-
-    function addButton() {
-      const label = document.getElementById('buttonLabel').value.trim();
-      const link = document.getElementById('buttonLink').value.trim();
-      if (!label) { alert('⚠️ Label wajib!'); return; }
-      if (!link) { alert('⚠️ Link wajib!'); return; }
-      
-      const target = document.getElementById('buttonTarget').value;
-      console.log('🔘 Adding button to:', target);
-      
-      const imageFile = document.getElementById('buttonImage').files[0];
-      const shape = document.querySelector('input[name="buttonShape"]:checked').value;
-      const data = { type: 'button', label, link, textColor: document.getElementById('btnTextColorHex').value, bgColor: document.getElementById('btnBgColorHex').value, shape, align: selectedAlignments.buttonAlign };
-      
-      const saveBtn = (imageSrc) => {
-        data.imageSrc = imageSrc;
-        if (editingId && editingPage) {
-          const found = findItem(editingId);
-          if (found) { Object.assign(found.item, data); if (imageSrc) found.item.imageSrc = imageSrc; saveData(); alert('✅ Tombol diperbarui!'); resetEditMode(); }
-        } else { 
-          data.id = Date.now(); 
-          appData.contents[target].push(data); 
-          saveData(); 
-          alert('✅ Tombol ditambahkan ke ' + target + '!'); 
-        }
-        document.getElementById('buttonLabel').value = ''; 
-        document.getElementById('buttonLink').value = ''; 
-        document.getElementById('buttonImage').value = '';
-        renderManageTable();
-      };
-      
-      if (imageFile) { const reader = new FileReader(); reader.onload = (e) => saveBtn(e.target.result); reader.readAsDataURL(imageFile); } 
-      else { saveBtn(null); }
-    }
-
-    function addImage() {
-      const fileInput = document.getElementById('imageFile');
-      const target = document.getElementById('imageTarget').value;
-      console.log('🖼️ Adding image to:', target);
-      
-      const saveImg = (src) => {
-        const data = { type: 'image', src, caption: document.getElementById('imageCaption').value.trim(), captionColor: document.getElementById('captionColorHex').value, align: selectedAlignments.imageAlign, link: document.getElementById('imageLink').value.trim() };
-        
-        if (editingId && editingPage) {
-          const found = findItem(editingId);
-          if (found) { Object.assign(found.item, data); saveData(); alert('✅ Gambar diperbarui!'); resetEditMode(); }
-        } else { 
-          data.id = Date.now(); 
-          appData.contents[target].push(data); 
-          saveData(); 
-          alert('✅ Gambar ditambahkan ke ' + target + '!'); 
-        }
-        
-        fileInput.value = ''; 
-        document.getElementById('imageCaption').value = ''; 
-        document.getElementById('imageLink').value = '';
-        renderManageTable();
-      };
-      
-      if (fileInput.files[0]) { const reader = new FileReader(); reader.onload = (e) => saveImg(e.target.result); reader.readAsDataURL(fileInput.files[0]); } 
-      else if (editingId) { const found = findItem(editingId); if (found && found.item.type === 'image') { saveImg(found.item.src); } else { alert('⚠️ Pilih gambar!'); } } 
-      else { alert('⚠️ Pilih gambar!'); }
-    }
-
-    function showChildForm(type) { hideChildForms(); if (type === 'text') document.getElementById('childTextForm').style.display = 'block'; if (type === 'button') document.getElementById('childButtonForm').style.display = 'block'; if (type === 'image') document.getElementById('childImageForm').style.display = 'block'; }
-    function hideChildForms() { document.getElementById('childTextForm').style.display = 'none'; document.getElementById('childButtonForm').style.display = 'none'; document.getElementById('childImageForm').style.display = 'none'; }
-
-    function addChildToBox(type) {
-      if (type === 'text') {
-        const content = document.getElementById('childTextContent').value.trim();
-        if (!content) { alert('⚠️ Isi teks!'); return; }
-        currentBoxChildren.push({ id: Date.now(), type: 'text', category: document.getElementById('childTextCategory').value, content, fontFamily: document.getElementById('childTextFont').value, align: selectedAlignments.childTextAlign, color: document.getElementById('childTextColorHex').value, bold: document.getElementById('childTextBold').checked, italic: document.getElementById('childTextItalic').checked, underline: document.getElementById('childTextUnderline').checked });
-        document.getElementById('childTextContent').value = ''; 
-        document.getElementById('childTextBold').checked = false; 
-        document.getElementById('childTextItalic').checked = false; 
-        document.getElementById('childTextUnderline').checked = false;
-      } else if (type === 'button') {
-        const label = document.getElementById('childButtonLabel').value.trim(); 
-        const link = document.getElementById('childButtonLink').value.trim();
-        if (!label) { alert('⚠️ Label!'); return; } 
-        if (!link) { alert('⚠️ Link!'); return; }
-        currentBoxChildren.push({ id: Date.now(), type: 'button', label, link, shape: document.getElementById('childButtonShape').value, textColor: document.getElementById('childBtnTextColorHex').value, bgColor: document.getElementById('childBtnBgColorHex').value });
-        document.getElementById('childButtonLabel').value = ''; 
-        document.getElementById('childButtonLink').value = '';
-      } else if (type === 'image') {
-        const fileInput = document.getElementById('childImageFile');
-        if (!fileInput.files[0]) { alert('⚠️ Pilih gambar!'); return; }
-        const reader = new FileReader();
-        reader.onload = (e) => { 
-          currentBoxChildren.push({ id: Date.now(), type: 'image', src: e.target.result, caption: document.getElementById('childImageCaption').value.trim(), captionColor: document.getElementById('childCaptionColorHex').value, link: document.getElementById('childImageLink').value.trim() }); 
-          fileInput.value = ''; 
-          document.getElementById('childImageCaption').value = ''; 
-          document.getElementById('childImageLink').value = ''; 
-          renderChildrenList(); 
-          updateBoxPreview(); 
-        };
-        reader.readAsDataURL(fileInput.files[0]); 
-        return;
-      }
-      hideChildForms(); 
-      renderChildrenList(); 
-      updateBoxPreview();
-    }
-
-    function removeChildFromBox(id) { currentBoxChildren = currentBoxChildren.filter(c => c.id !== id); renderChildrenList(); updateBoxPreview(); }
-    function moveChildInBox(id, direction) { const idx = currentBoxChildren.findIndex(c => c.id === id); if (idx === -1) return; const newIdx = idx + direction; if (newIdx < 0 || newIdx >= currentBoxChildren.length) return; const temp = currentBoxChildren[idx]; currentBoxChildren[idx] = currentBoxChildren[newIdx]; currentBoxChildren[newIdx] = temp; renderChildrenList(); updateBoxPreview(); }
-
-    function renderChildrenList() {
-      const list = document.getElementById('childrenList');
-      if (currentBoxChildren.length === 0) { list.innerHTML = '<p style="color:#888; font-style:italic;">Belum ada item di kotak.</p>'; return; }
-      list.innerHTML = '<h4 style="color:#e4c63b; margin-bottom:10px;">📋 Item dalam Kotak:</h4>' + currentBoxChildren.map((child, idx) => {
-        let preview = ''; 
-        if (child.type === 'text') preview = `✍️ <b>[${child.category}]</b> ${escapeHtml(child.content.substring(0, 30))}`; 
-        else if (child.type === 'button') preview = `🔘 ${escapeHtml(child.label)}`; 
-        else if (child.type === 'image') preview = `🖼️ ${escapeHtml(child.caption || 'Gambar')}`;
-        return `<div class="child-item"><span>${preview}</span><div class="child-item-actions"><button class="btn-reorder" onclick="moveChildInBox(${child.id}, -1)" ${idx===0?'disabled':''}>⬆️</button><button class="btn-reorder" onclick="moveChildInBox(${child.id}, 1)" ${idx===currentBoxChildren.length-1?'disabled':''}>⬇️</button><button class="btn-delete-small" onclick="removeChildFromBox(${child.id})">🗑️</button></div></div>`;
-      }).join('');
-    }
-
-    function addBox() {
-      const target = document.getElementById('boxTarget').value;
-      const title = document.getElementById('boxTitle').value.trim();
-      if (!title) { alert('⚠️ Judul kotak wajib!'); return; }
-      
-      console.log('📦 Adding box to:', target, 'with title:', title);
-      
-      const data = { type: 'box', title, bgColor: document.getElementById('boxBgColorHex').value, borderColor: document.getElementById('boxBorderColorHex').value, borderWidth: document.getElementById('boxBorderWidth').value, borderRadius: document.getElementById('boxBorderRadius').value, padding: document.getElementById('boxPadding').value, align: selectedAlignments.boxAlign, clickable: document.getElementById('boxClickable').checked, children: [...currentBoxChildren] };
-      
-      if (editingId && editingPage) { 
-        const found = findItem(editingId); 
-        if (found) { Object.assign(found.item, data); saveData(); alert('✅ Kotak diperbarui!'); resetEditMode(); } 
-      } else { 
-        data.id = Date.now(); 
-        appData.contents[target].push(data); 
-        saveData(); 
-        alert('✅ Kotak disimpan ke ' + target + '!'); 
-      }
-      
-      currentBoxChildren = []; 
-      document.getElementById('boxTitle').value = ''; 
+function addChildToBox(type) {
+  if (type === 'text') {
+    const content = document.getElementById('childTextContent').value.trim();
+    if (!content) { alert('⚠️ Isi teks!'); return; }
+    currentBoxChildren.push({ 
+      id: Date.now(), type: 'text', 
+      category: document.getElementById('childTextCategory').value, 
+      content, 
+      fontFamily: document.getElementById('childTextFont').value, 
+      align: selectedAlignments.childTextAlign, 
+      color: document.getElementById('childTextColorHex').value, 
+      bold: document.getElementById('childTextBold').checked, 
+      italic: document.getElementById('childTextItalic').checked, 
+      underline: document.getElementById('childTextUnderline').checked 
+    });
+    document.getElementById('childTextContent').value = ''; 
+    document.getElementById('childTextBold').checked = false; 
+    document.getElementById('childTextItalic').checked = false; 
+    document.getElementById('childTextUnderline').checked = false;
+  } else if (type === 'button') {
+    const label = document.getElementById('childButtonLabel').value.trim(); 
+    const link = document.getElementById('childButtonLink').value.trim();
+    if (!label) { alert('⚠️ Label!'); return; } 
+    if (!link) { alert('⚠️ Link!'); return; }
+    currentBoxChildren.push({ 
+      id: Date.now(), type: 'button', label, link, 
+      shape: document.getElementById('childButtonShape').value, 
+      textColor: document.getElementById('childBtnTextColorHex').value, 
+      bgColor: document.getElementById('childBtnBgColorHex').value 
+    });
+    document.getElementById('childButtonLabel').value = ''; 
+    document.getElementById('childButtonLink').value = '';
+  } else if (type === 'image') {
+    const fileInput = document.getElementById('childImageFile');
+    if (!fileInput.files[0]) { alert('⚠️ Pilih gambar!'); return; }
+    const reader = new FileReader();
+    reader.onload = (e) => { 
+      currentBoxChildren.push({ 
+        id: Date.now(), type: 'image', 
+        src: e.target.result, 
+        caption: document.getElementById('childImageCaption').value.trim(), 
+        captionColor: document.getElementById('childCaptionColorHex').value, 
+        link: document.getElementById('childImageLink').value.trim() 
+      }); 
+      fileInput.value = ''; 
+      document.getElementById('childImageCaption').value = ''; 
+      document.getElementById('childImageLink').value = ''; 
       renderChildrenList(); 
       updateBoxPreview(); 
-      renderManageTable();
-    }
+    };
+    reader.readAsDataURL(fileInput.files[0]); 
+    return;
+  }
+  hideChildForms(); 
+  renderChildrenList(); 
+  updateBoxPreview();
+}
 
-    function startEdit(id) {
-      const found = findItem(id); 
-      if (!found) return;
-      editingId = id; 
-      editingPage = found.page; 
-      const item = found.item;
-      document.getElementById('panelTitle').textContent = `✏️ Edit ${item.type === 'text' ? 'Teks' : item.type === 'button' ? 'Tombol' : item.type === 'image' ? 'Gambar' : item.type === 'box' ? 'Kotak' : 'Konten'}`;
-      document.getElementById('breadcrumbCurrent').textContent = 'Edit Konten';
-      document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active')); 
-      document.querySelectorAll('.sidebar-menu li').forEach(t => t.classList.remove('active'));
-      
-      if (item.type === 'text') { 
-        document.getElementById('panelTeks').classList.add('active'); 
-        document.getElementById('textCategory').value = item.category; 
-        document.getElementById('textContent').value = item.content; 
-        document.getElementById('textFont').value = item.fontFamily || 'Poppins'; 
-        document.getElementById('textList').value = item.listType || 'none'; 
-        document.getElementById('textColorHex').value = item.color; 
-        document.getElementById('textColorPicker').value = item.color; 
-        document.getElementById('textBold').checked = item.bold || false; 
-        document.getElementById('textItalic').checked = item.italic || false; 
-        document.getElementById('textUnderline').checked = item.underline || false; 
-        document.getElementById('textTarget').value = found.page; 
-        setAlignButton('textAlign', item.align || 'left'); 
-        document.getElementById('btnTextSubmit').textContent = '💾 SIMPAN PERUBAHAN'; 
-      } else if (item.type === 'button') { 
-        document.getElementById('panelTombol').classList.add('active'); 
-        document.getElementById('buttonLabel').value = item.label; 
-        document.getElementById('buttonLink').value = item.link; 
-        document.getElementById('btnTextColorHex').value = item.textColor; 
-        document.getElementById('btnTextColorPicker').value = item.textColor; 
-        document.getElementById('btnBgColorHex').value = item.bgColor; 
-        document.getElementById('btnBgColorPicker').value = item.bgColor; 
-        document.getElementById('buttonTarget').value = found.page; 
-        const radio = document.querySelector(`input[name="buttonShape"][value="${item.shape}"]`); 
-        if (radio) radio.checked = true; 
-        setAlignButton('buttonAlign', item.align || 'center'); 
-        document.getElementById('btnButtonSubmit').textContent = '💾 SIMPAN PERUBAHAN'; 
-      } else if (item.type === 'image') { 
-        document.getElementById('panelGambar').classList.add('active'); 
-        document.getElementById('imageCaption').value = item.caption || ''; 
-        document.getElementById('imageLink').value = item.link || ''; 
-        document.getElementById('captionColorHex').value = item.captionColor || '#666666'; 
-        document.getElementById('captionColorPicker').value = item.captionColor || '#666666'; 
-        document.getElementById('imageTarget').value = found.page; 
-        setAlignButton('imageAlign', item.align || 'center'); 
-        document.getElementById('btnImageSubmit').textContent = '💾 SIMPAN PERUBAHAN'; 
-      } else if (item.type === 'box') { 
-        document.getElementById('panelKotak').classList.add('active'); 
-        document.getElementById('boxTitle').value = item.title || ''; 
-        document.getElementById('boxBgColorHex').value = item.bgColor; 
-        document.getElementById('boxBgColor').value = item.bgColor; 
-        document.getElementById('boxBorderColorHex').value = item.borderColor; 
-        document.getElementById('boxBorderColor').value = item.borderColor; 
-        document.getElementById('boxBorderWidth').value = item.borderWidth; 
-        document.getElementById('boxBorderRadius').value = item.borderRadius; 
-        document.getElementById('boxPadding').value = item.padding; 
-        document.getElementById('boxClickable').checked = item.clickable !== false; 
-        document.getElementById('boxTarget').value = found.page; 
-        setAlignButton('boxAlign', item.align || 'left'); 
-        currentBoxChildren = [...(item.children || [])]; 
-        renderChildrenList(); 
-        updateBoxPreview(); 
-        document.getElementById('btnBoxSubmit').textContent = '💾 SIMPAN PERUBAHAN'; 
-      }
-      updateAllPreviews(); 
-      window.scrollTo(0, 0);
-    }
+function removeChildFromBox(id) { 
+  currentBoxChildren = currentBoxChildren.filter(c => c.id !== id); 
+  renderChildrenList(); 
+  updateBoxPreview(); 
+}
 
-    function setAlignButton(group, align) { 
-      selectedAlignments[group] = align; 
-      const activePanel = document.querySelector('.admin-panel.active'); 
-      if (activePanel) { 
-        const btns = activePanel.querySelectorAll(`.align-btn[data-align="${align}"]`); 
-        btns.forEach(b => { b.parentElement.querySelectorAll('.align-btn').forEach(x => x.classList.remove('selected')); b.classList.add('selected'); }); 
-      } 
-    }
-    
-    function resetEditMode() { 
-      editingId = null; 
-      editingPage = null; 
-      document.getElementById('btnTextSubmit').textContent = '✨ TAMBAH TEKS'; 
-      document.getElementById('btnButtonSubmit').textContent = '✨ TAMBAH TOMBOL'; 
-      document.getElementById('btnImageSubmit').textContent = '📤 UPLOAD'; 
-      document.getElementById('btnBoxSubmit').textContent = '📦 SIMPAN KOTAK'; 
-    }
+function moveChildInBox(id, direction) { 
+  const idx = currentBoxChildren.findIndex(c => c.id === id); 
+  if (idx === -1) return; 
+  const newIdx = idx + direction; 
+  if (newIdx < 0 || newIdx >= currentBoxChildren.length) return; 
+  const temp = currentBoxChildren[idx]; 
+  currentBoxChildren[idx] = currentBoxChildren[newIdx]; 
+  currentBoxChildren[newIdx] = temp; 
+  renderChildrenList(); 
+  updateBoxPreview(); 
+}
 
-    function moveContent(id, direction) { 
-      const found = findItem(id); 
-      if (!found) return; 
-      const arr = appData.contents[found.page]; 
-      const idx = found.idx; 
-      const newIdx = idx + direction; 
-      if (newIdx < 0 || newIdx >= arr.length) return; 
-      const temp = arr[idx]; 
-      arr[idx] = arr[newIdx]; 
-      arr[newIdx] = temp; 
+function renderChildrenList() {
+  const list = document.getElementById('childrenList');
+  if (currentBoxChildren.length === 0) { 
+    list.innerHTML = '<p style="color:#888; font-style:italic;">Belum ada item di kotak.</p>'; 
+    return; 
+  }
+  list.innerHTML = '<h4 style="color:#e4c63b; margin-bottom:10px;">📋 Item dalam Kotak:</h4>' + 
+    currentBoxChildren.map((child, idx) => {
+      let preview = ''; 
+      if (child.type === 'text') preview = '✍️ <b>[' + child.category + ']</b> ' + escapeHtml(child.content.substring(0, 30)); 
+      else if (child.type === 'button') preview = '🔘 ' + escapeHtml(child.label); 
+      else if (child.type === 'image') preview = '🖼️ ' + escapeHtml(child.caption || 'Gambar');
+      return '<div class="child-item"><span>' + preview + '</span><div class="child-item-actions"><button class="btn-reorder" onclick="moveChildInBox(' + child.id + ', -1)" ' + (idx===0?'disabled':'') + '>⬆️</button><button class="btn-reorder" onclick="moveChildInBox(' + child.id + ', 1)" ' + (idx===currentBoxChildren.length-1?'disabled':'') + '>⬇️</button><button class="btn-delete-small" onclick="removeChildFromBox(' + child.id + ')">🗑️</button></div></div>';
+    }).join('');
+}
+
+function addBox() {
+  const target = document.getElementById('boxTarget').value;
+  const title = document.getElementById('boxTitle').value.trim();
+  if (!title) { alert('⚠️ Judul kotak wajib!'); return; }
+  
+  const data = { 
+    type: 'box', title, 
+    bgColor: document.getElementById('boxBgColorHex').value, 
+    borderColor: document.getElementById('boxBorderColorHex').value, 
+    borderWidth: document.getElementById('boxBorderWidth').value, 
+    borderRadius: document.getElementById('boxBorderRadius').value, 
+    padding: document.getElementById('boxPadding').value, 
+    align: selectedAlignments.boxAlign, 
+    clickable: document.getElementById('boxClickable').checked, 
+    children: [...currentBoxChildren] 
+  };
+  
+  if (editingId && editingPage) { 
+    const found = findItem(editingId); 
+    if (found) { 
+      Object.assign(found.item, data); 
       saveData(); 
-      renderManageTable(); 
-    }
-    
-    function deleteContent(id) { 
-      if (!confirm('🗑️ Hapus konten ini?')) return; 
-      for (let page in appData.contents) { 
-        appData.contents[page] = appData.contents[page].filter(item => item.id !== id); 
-      } 
-      saveData(); 
-      renderManageTable(); 
-      if (editingId === id) resetEditMode(); 
-    }
+      alert('✅ Kotak diperbarui!'); 
+      resetEditMode(); 
+    } 
+  } else { 
+    data.id = Date.now(); 
+    appData.contents[target].push(data); 
+    saveData(); 
+    alert('✅ Kotak disimpan ke ' + target + '!'); 
+  }
+  
+  currentBoxChildren = []; 
+  document.getElementById('boxTitle').value = ''; 
+  renderChildrenList(); 
+  updateBoxPreview(); 
+  renderManageTable();
+}
 
-    function showQuickAdd(type) { 
-      document.getElementById('quickAddForm').style.display = 'block'; 
-      document.getElementById('galeriQuickAdd').style.display = 'none'; 
-      document.getElementById('hofQuickAdd').style.display = 'none'; 
-      if (type === 'galeri') { 
-        document.getElementById('quickAddTitle').textContent = '📸 Quick Add - Galeri Gowes'; 
-        document.getElementById('galeriQuickAdd').style.display = 'block'; 
-      } else if (type === 'hof') { 
-        document.getElementById('quickAddTitle').textContent = '🏆 Quick Add - Hall Of Fame'; 
-        document.getElementById('hofQuickAdd').style.display = 'block'; 
-      } 
-    }
-    
-    function hideQuickAdd() { document.getElementById('quickAddForm').style.display = 'none'; }
+function startEdit(id) {
+  const found = findItem(id); 
+  if (!found) return;
+  editingId = id; 
+  editingPage = found.page; 
+  const item = found.item;
+  document.getElementById('panelTitle').textContent = '✏️ Edit ' + (item.type === 'text' ? 'Teks' : item.type === 'button' ? 'Tombol' : item.type === 'image' ? 'Gambar' : item.type === 'box' ? 'Kotak' : 'Konten');
+  document.getElementById('breadcrumbCurrent').textContent = 'Edit Konten';
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active')); 
+  document.querySelectorAll('.sidebar-menu li').forEach(t => t.classList.remove('active'));
+  
+  if (item.type === 'text') { 
+    document.getElementById('panelTeks').classList.add('active'); 
+    document.getElementById('textCategory').value = item.category; 
+    document.getElementById('textContent').value = item.content; 
+    document.getElementById('textFont').value = item.fontFamily || 'Poppins'; 
+    document.getElementById('textList').value = item.listType || 'none'; 
+    document.getElementById('textColorHex').value = item.color; 
+    document.getElementById('textColorPicker').value = item.color; 
+    document.getElementById('textBold').checked = item.bold || false; 
+    document.getElementById('textItalic').checked = item.italic || false; 
+    document.getElementById('textUnderline').checked = item.underline || false; 
+    document.getElementById('textTarget').value = found.page; 
+    setAlignButton('textAlign', item.align || 'left'); 
+    document.getElementById('btnTextSubmit').textContent = '💾 SIMPAN PERUBAHAN'; 
+  } else if (item.type === 'button') { 
+    document.getElementById('panelTombol').classList.add('active'); 
+    document.getElementById('buttonLabel').value = item.label; 
+    document.getElementById('buttonLink').value = item.link; 
+    document.getElementById('btnTextColorHex').value = item.textColor; 
+    document.getElementById('btnTextColorPicker').value = item.textColor; 
+    document.getElementById('btnBgColorHex').value = item.bgColor; 
+    document.getElementById('btnBgColorPicker').value = item.bgColor; 
+    document.getElementById('buttonTarget').value = found.page; 
+    const radio = document.querySelector('input[name="buttonShape"][value="' + item.shape + '"]'); 
+    if (radio) radio.checked = true; 
+    setAlignButton('buttonAlign', item.align || 'center'); 
+    document.getElementById('btnButtonSubmit').textContent = '💾 SIMPAN PERUBAHAN'; 
+  } else if (item.type === 'image') { 
+    document.getElementById('panelGambar').classList.add('active'); 
+    document.getElementById('imageCaption').value = item.caption || ''; 
+    document.getElementById('imageLink').value = item.link || ''; 
+    document.getElementById('captionColorHex').value = item.captionColor || '#666666'; 
+    document.getElementById('captionColorPicker').value = item.captionColor || '#666666'; 
+    document.getElementById('imageTarget').value = found.page; 
+    setAlignButton('imageAlign', item.align || 'center'); 
+    document.getElementById('btnImageSubmit').textContent = '💾 SIMPAN PERUBAHAN'; 
+  } else if (item.type === 'box') { 
+    document.getElementById('panelKotak').classList.add('active'); 
+    document.getElementById('boxTitle').value = item.title || ''; 
+    document.getElementById('boxBgColorHex').value = item.bgColor; 
+    document.getElementById('boxBgColor').value = item.bgColor; 
+    document.getElementById('boxBorderColorHex').value = item.borderColor; 
+    document.getElementById('boxBorderColor').value = item.borderColor; 
+    document.getElementById('boxBorderWidth').value = item.borderWidth; 
+    document.getElementById('boxBorderRadius').value = item.borderRadius; 
+    document.getElementById('boxPadding').value = item.padding; 
+    document.getElementById('boxClickable').checked = item.clickable !== false; 
+    document.getElementById('boxTarget').value = found.page; 
+    setAlignButton('boxAlign', item.align || 'left'); 
+    currentBoxChildren = [...(item.children || [])]; 
+    renderChildrenList(); 
+    updateBoxPreview(); 
+    document.getElementById('btnBoxSubmit').textContent = '💾 SIMPAN PERUBAHAN'; 
+  }
+  updateAllPreviews(); 
+  window.scrollTo(0, 0);
+}
 
-    function executeQuickAddGaleri() { 
-      const fileInput = document.getElementById('quickGaleriFile'); 
-      const caption = document.getElementById('quickGaleriCaption').value.trim(); 
-      if (!fileInput.files[0]) { alert('⚠️ Pilih foto!'); return; } 
-      const files = Array.from(fileInput.files); 
-      let loaded = 0; 
-      files.forEach(file => { 
-        const reader = new FileReader(); 
-        reader.onload = (e) => { 
-          appData.contents.galeri.push({ id: Date.now() + loaded, type: 'image', src: e.target.result, caption: caption, captionColor: '#333333', align: 'center', link: '' }); 
-          loaded++; 
-          if (loaded === files.length) { 
-            saveData(); 
-            fileInput.value = ''; 
-            document.getElementById('quickGaleriCaption').value = ''; 
-            alert(`✅ ${files.length} foto ditambahkan ke Galeri!`); 
-            hideQuickAdd(); 
-            renderManageTable(); 
-          } 
-        }; 
-        reader.readAsDataURL(file); 
+function setAlignButton(group, align) { 
+  selectedAlignments[group] = align; 
+  const activePanel = document.querySelector('.admin-panel.active'); 
+  if (activePanel) { 
+    const btns = activePanel.querySelectorAll('.align-btn[data-align="' + align + '"]'); 
+    btns.forEach(b => { 
+      b.parentElement.querySelectorAll('.align-btn').forEach(x => x.classList.remove('selected')); 
+      b.classList.add('selected'); 
+    }); 
+  } 
+}
+
+function resetEditMode() { 
+  editingId = null; 
+  editingPage = null; 
+  document.getElementById('btnTextSubmit').textContent = '✨ TAMBAH TEKS'; 
+  document.getElementById('btnButtonSubmit').textContent = '✨ TAMBAH TOMBOL'; 
+  document.getElementById('btnImageSubmit').textContent = '📤 UPLOAD'; 
+  document.getElementById('btnBoxSubmit').textContent = '📦 SIMPAN KOTAK'; 
+}
+
+function moveContent(id, direction) { 
+  const found = findItem(id); 
+  if (!found) return; 
+  const arr = appData.contents[found.page]; 
+  const idx = found.idx; 
+  const newIdx = idx + direction; 
+  if (newIdx < 0 || newIdx >= arr.length) return; 
+  const temp = arr[idx]; 
+  arr[idx] = arr[newIdx]; 
+  arr[newIdx] = temp; 
+  saveData(); 
+  renderManageTable(); 
+}
+
+function deleteContent(id) { 
+  if (!confirm('🗑️ Hapus konten ini?')) return; 
+  for (let page in appData.contents) { 
+    appData.contents[page] = appData.contents[page].filter(item => item.id !== id); 
+  } 
+  saveData(); 
+  renderManageTable(); 
+  if (editingId === id) resetEditMode(); 
+}
+
+function showQuickAdd(type) { 
+  document.getElementById('quickAddForm').style.display = 'block'; 
+  document.getElementById('galeriQuickAdd').style.display = 'none'; 
+  document.getElementById('hofQuickAdd').style.display = 'none'; 
+  if (type === 'galeri') { 
+    document.getElementById('quickAddTitle').textContent = '📸 Quick Add - Galeri Gowes'; 
+    document.getElementById('galeriQuickAdd').style.display = 'block'; 
+  } else if (type === 'hof') { 
+    document.getElementById('quickAddTitle').textContent = '🏆 Quick Add - Hall Of Fame'; 
+    document.getElementById('hofQuickAdd').style.display = 'block'; 
+  } 
+}
+
+function hideQuickAdd() { document.getElementById('quickAddForm').style.display = 'none'; }
+
+function executeQuickAddGaleri() { 
+  const fileInput = document.getElementById('quickGaleriFile'); 
+  const caption = document.getElementById('quickGaleriCaption').value.trim(); 
+  if (!fileInput.files[0]) { alert('⚠️ Pilih foto!'); return; } 
+  const files = Array.from(fileInput.files); 
+  let loaded = 0; 
+  files.forEach(file => { 
+    const reader = new FileReader(); 
+    reader.onload = (e) => { 
+      appData.contents.galeri.push({ 
+        id: Date.now() + loaded, type: 'image', 
+        src: e.target.result, caption: caption, 
+        captionColor: '#333333', align: 'center', link: '' 
       }); 
-    }
-    
-    function executeQuickAddHOF() { 
-      const fileInput = document.getElementById('quickHOFImage'); 
-      const name = document.getElementById('quickHOFName').value.trim(); 
-      const title = document.getElementById('quickHOFTitle').value.trim(); 
-      const desc = document.getElementById('quickHOFDesc').value.trim(); 
-      if (!name || !title) { alert('⚠️ Nama dan Prestasi wajib!'); return; } 
-      const saveMember = (src) => { 
-        appData.contents.hof.push({ id: Date.now(), type: 'hof', imageSrc: src, name, title, desc }); 
+      loaded++; 
+      if (loaded === files.length) { 
         saveData(); 
         fileInput.value = ''; 
-        document.getElementById('quickHOFName').value = ''; 
-        document.getElementById('quickHOFTitle').value = ''; 
-        document.getElementById('quickHOFDesc').value = ''; 
-        alert('✅ Anggota Hall Of Fame ditambahkan!'); 
+        document.getElementById('quickGaleriCaption').value = ''; 
+        alert('✅ ' + files.length + ' foto ditambahkan ke Galeri!'); 
         hideQuickAdd(); 
         renderManageTable(); 
-      }; 
-      if (fileInput.files[0]) { 
-        const reader = new FileReader(); 
-        reader.onload = (e) => saveMember(e.target.result); 
-        reader.readAsDataURL(fileInput.files[0]); 
-      } else { saveMember(null); } 
-    }
-
-    function openBoxPopup(id) { 
-      const found = findItem(id); 
-      if (!found || found.item.type !== 'box') return; 
-      const item = found.item; 
-      let html = `<h2 style="color:#e4c63b; font-family:'Audiowide',sans-serif; margin-bottom:20px; border-bottom:2px solid #e4c63b; padding-bottom:10px;">${escapeHtml(item.title || 'Kotak')}</h2>`; 
-      if (item.children && item.children.length > 0) { 
-        item.children.forEach(child => { html += renderChildForPopup(child); }); 
-      } else { 
-        html += '<p style="color:#888; font-style:italic;">Kotak ini kosong.</p>'; 
       } 
-      document.getElementById('boxPopupBody').innerHTML = html; 
-      document.getElementById('boxPopupOverlay').style.display = 'flex'; 
-      document.body.style.overflow = 'hidden'; 
-    }
-    
-    function renderChildForPopup(child) { 
+    }; 
+    reader.readAsDataURL(file); 
+  }); 
+}
+
+function executeQuickAddHOF() { 
+  const fileInput = document.getElementById('quickHOFImage'); 
+  const name = document.getElementById('quickHOFName').value.trim(); 
+  const title = document.getElementById('quickHOFTitle').value.trim(); 
+  const desc = document.getElementById('quickHOFDesc').value.trim(); 
+  if (!name || !title) { alert('⚠️ Nama dan Prestasi wajib!'); return; } 
+  const saveMember = (src) => { 
+    appData.contents.hof.push({ 
+      id: Date.now(), type: 'hof', 
+      imageSrc: src, name, title, desc 
+    }); 
+    saveData(); 
+    fileInput.value = ''; 
+    document.getElementById('quickHOFName').value = ''; 
+    document.getElementById('quickHOFTitle').value = ''; 
+    document.getElementById('quickHOFDesc').value = ''; 
+    alert('✅ Anggota Hall Of Fame ditambahkan!'); 
+    hideQuickAdd(); 
+    renderManageTable(); 
+  }; 
+  if (fileInput.files[0]) { 
+    const reader = new FileReader(); 
+    reader.onload = (e) => saveMember(e.target.result); 
+    reader.readAsDataURL(fileInput.files[0]); 
+  } else { saveMember(null); } 
+}
+
+function openBoxPopup(id) { 
+  const found = findItem(id); 
+  if (!found || found.item.type !== 'box') { alert('Kotak tidak ditemukan!'); return; } 
+  const item = found.item; 
+  let html = '<h2 style="color:#e4c63b; font-family:Audiowide,sans-serif; margin-bottom:20px; border-bottom:2px solid #e4c63b; padding-bottom:10px;">' + escapeHtml(item.title || 'Kotak') + '</h2>'; 
+  if (item.children && item.children.length > 0) { 
+    item.children.forEach(child => { 
       if (child.type === 'text') { 
         const tag = child.category === 'judul' ? 'h3' : child.category === 'subjudul' ? 'h4' : 'p'; 
-        const style = `text-align:${child.align||'left'}; color:${child.color||'#000'}; font-family:'${child.fontFamily||'Poppins'}',sans-serif; font-weight:${child.bold?'bold':'normal'}; font-style:${child.italic?'italic':'normal'}; text-decoration:${child.underline?'underline':'none'}; margin:10px 0;`; 
-        return `<${tag} style="${style}">${escapeHtml(child.content)}</${tag}>`; 
+        const style = 'text-align:' + (child.align||'left') + '; color:' + (child.color||'#000') + '; font-family:\'' + (child.fontFamily||'Poppins') + '\',sans-serif; font-weight:' + (child.bold?'bold':'normal') + '; font-style:' + (child.italic?'italic':'normal') + '; text-decoration:' + (child.underline?'underline':'none') + '; margin:10px 0;'; 
+        html += '<' + tag + ' style="' + style + '">' + escapeHtml(child.content) + '</' + tag + '>'; 
       } else if (child.type === 'button') { 
         const shapes = {'rounded-rect':'padding:10px 25px; border-radius:10px;','rounded-square':'padding:15px; border-radius:10px;','circle':'padding:15px; border-radius:50%;','pill':'padding:10px 30px; border-radius:50px;'}; 
-        return `<div style="text-align:center; margin:15px 0;"><a href="${escapeHtml(child.link)}" style="color:${child.textColor}; background:${child.bgColor}; ${shapes[child.shape]||shapes['rounded-rect']} display:inline-block; text-decoration:none; font-weight:600;">${escapeHtml(child.label)}</a></div>`; 
+        html += '<div style="text-align:center; margin:15px 0;"><a href="' + escapeHtml(child.link) + '" style="color:' + child.textColor + '; background:' + child.bgColor + '; ' + (shapes[child.shape]||shapes['rounded-rect']) + ' display:inline-block; text-decoration:none; font-weight:600;">' + escapeHtml(child.label) + '</a></div>'; 
       } else if (child.type === 'image') { 
-        return `<div style="text-align:center; margin:15px 0;"><img src="${child.src}" style="max-width:100%; border-radius:10px; max-height:400px;"><p style="color:${child.captionColor||'#666'}; margin-top:8px; font-style:italic;">${escapeHtml(child.caption||'')}</p></div>`; 
+        html += '<div style="text-align:center; margin:15px 0;"><img src="' + child.src + '" style="max-width:100%; border-radius:10px;"><p style="color:' + (child.captionColor||'#666') + '; margin-top:8px; font-style:italic;">' + escapeHtml(child.caption||'') + '</p></div>'; 
       } 
-      return ''; 
-    }
-    
-    function closeBoxPopup(e) { 
-      if (e && e.target !== document.getElementById('boxPopupOverlay')) return; 
-      document.getElementById('boxPopupOverlay').style.display = 'none'; 
-      document.body.style.overflow = 'auto'; 
-    }
+    }); 
+  } else { 
+    html += '<p style="color:#888; font-style:italic;">Kotak ini kosong.</p>'; 
+  } 
+  document.getElementById('boxPopupBody').innerHTML = html; 
+  document.getElementById('boxPopupOverlay').style.display = 'flex'; 
+  document.body.style.overflow = 'hidden'; 
+}
 
-    function updateAllPreviews() { updateTextPreview(); updateButtonPreview(); updateImagePreview(); updateBoxPreview(); }
-    
-    function updateTextPreview() { 
-      const content = document.getElementById('textContent').value || 'Preview...'; 
-      const category = document.getElementById('textCategory').value; 
-      const tag = category === 'judul' ? 'h1' : category === 'subjudul' ? 'h2' : 'p'; 
-      const style = `text-align:${selectedAlignments.textAlign}; color:${document.getElementById('textColorHex').value}; font-family:'${document.getElementById('textFont').value}', sans-serif; font-weight:${document.getElementById('textBold').checked?'bold':'normal'}; font-style:${document.getElementById('textItalic').checked?'italic':'normal'}; text-decoration:${document.getElementById('textUnderline').checked?'underline':'none'};`; 
-      document.getElementById('textPreview').innerHTML = `<${tag} style="${style}">${escapeHtml(content)}</${tag}>`; 
-    }
-    
-    function updateButtonPreview() { 
-      const label = document.getElementById('buttonLabel').value || 'Label'; 
-      const textColor = document.getElementById('btnTextColorHex').value; 
-      const bgColor = document.getElementById('btnBgColorHex').value; 
-      const shape = document.querySelector('input[name="buttonShape"]:checked').value; 
-      const shapes = { 'rounded-rect': 'padding:12px 30px; border-radius:12px;', 'rounded-square': 'padding:20px; border-radius:12px; width:80px; height:80px; display:inline-flex; align-items:center; justify-content:center;', 'circle': 'padding:20px; border-radius:50%; width:80px; height:80px; display:inline-flex; align-items:center; justify-content:center;', 'pill': 'padding:12px 35px; border-radius:50px;' }; 
-      document.getElementById('buttonPreview').innerHTML = `<a href="#" style="color:${textColor}; background:${bgColor}; ${shapes[shape]} display:inline-block; text-decoration:none; font-weight:600;">${escapeHtml(label)}</a>`; 
-    }
-    
-    function updateImagePreview() { 
-      const fileInput = document.getElementById('imageFile'); 
-      if (fileInput.files[0]) { 
-        const reader = new FileReader(); 
-        reader.onload = (e) => { 
-          document.getElementById('imagePreview').innerHTML = `<img src="${e.target.result}" style="max-width:300px; border-radius:10px;"><p style="color:${document.getElementById('captionColorHex').value}; margin-top:10px;">${escapeHtml(document.getElementById('imageCaption').value || 'Caption')}</p>`; 
-        }; 
-        reader.readAsDataURL(fileInput.files[0]); 
-      } else { 
-        document.getElementById('imagePreview').innerHTML = '<p style="color:#999;">📷 Pilih gambar</p>'; 
-      } 
-    }
-    
-    function updateBoxPreview() { 
-      const bgColor = document.getElementById('boxBgColorHex').value; 
-      const borderColor = document.getElementById('boxBorderColorHex').value; 
-      const borderWidth = document.getElementById('boxBorderWidth').value; 
-      const borderRadius = document.getElementById('boxBorderRadius').value; 
-      const padding = document.getElementById('boxPadding').value; 
-      const align = selectedAlignments.boxAlign; 
-      const title = document.getElementById('boxTitle').value || 'Judul Kotak'; 
-      let childrenHtml = `<h4 style="margin:0 0 10px 0; color:#333; font-family:'Audiowide',sans-serif;">${escapeHtml(title)}</h4>`; 
-      currentBoxChildren.forEach(child => { 
-        if (child.type === 'text') { 
-          const tag = child.category === 'judul' ? 'h3' : child.category === 'subjudul' ? 'h4' : 'p'; 
-          childrenHtml += `<${tag} style="text-align:${child.align}; color:${child.color}; font-family:'${child.fontFamily}', sans-serif; font-weight:${child.bold?'bold':'normal'}; font-style:${child.italic?'italic':'normal'}; text-decoration:${child.underline?'underline':'none'}; margin:8px 0;">${escapeHtml(child.content)}</${tag}>`; 
-        } else if (child.type === 'button') { 
-          const shapes = {'rounded-rect':'padding:8px 20px; border-radius:8px;','rounded-square':'padding:15px; border-radius:8px;','circle':'padding:15px; border-radius:50%;','pill':'padding:8px 25px; border-radius:50px;'}; 
-          childrenHtml += `<a href="#" style="color:${child.textColor}; background:${child.bgColor}; ${shapes[child.shape]} display:inline-block; text-decoration:none; font-weight:600; font-size:13px; margin:8px 5px;">${escapeHtml(child.label)}</a>`; 
-        } else if (child.type === 'image') { 
-          childrenHtml += `<img src="${child.src}" style="max-width:150px; border-radius:8px; margin:8px 0;"><p style="color:${child.captionColor||'#666'}; font-size:12px; margin:4px 0;">${escapeHtml(child.caption||'')}</p>`; 
-        } 
-      }); 
-      if (currentBoxChildren.length === 0) childrenHtml += '<p style="color:#999; font-style:italic; margin:0;">Kotak kosong - tambahkan item di atas</p>'; 
-      document.getElementById('boxPreview').innerHTML = `<div style="background:${bgColor}; border:${borderWidth}px solid ${borderColor}; border-radius:${borderRadius}px; padding:${padding}px; text-align:${align}; cursor:pointer;">${childrenHtml}</div>`; 
-    }
+function renderChildForPopup(child) { 
+  if (child.type === 'text') { 
+    const tag = child.category === 'judul' ? 'h3' : child.category === 'subjudul' ? 'h4' : 'p'; 
+    const style = 'text-align:' + (child.align||'left') + '; color:' + (child.color||'#000') + '; font-family:\'' + (child.fontFamily||'Poppins') + '\',sans-serif; font-weight:' + (child.bold?'bold':'normal') + '; font-style:' + (child.italic?'italic':'normal') + '; text-decoration:' + (child.underline?'underline':'none') + '; margin:10px 0;'; 
+    return '<' + tag + ' style="' + style + '">' + escapeHtml(child.content) + '</' + tag + '>'; 
+  } else if (child.type === 'button') { 
+    const shapes = {'rounded-rect':'padding:10px 25px; border-radius:10px;','rounded-square':'padding:15px; border-radius:10px;','circle':'padding:15px; border-radius:50%;','pill':'padding:10px 30px; border-radius:50px;'}; 
+    return '<div style="text-align:center; margin:15px 0;"><a href="' + escapeHtml(child.link) + '" style="color:' + child.textColor + '; background:' + child.bgColor + '; ' + (shapes[child.shape]||shapes['rounded-rect']) + ' display:inline-block; text-decoration:none; font-weight:600;">' + escapeHtml(child.label) + '</a></div>'; 
+  } else if (child.type === 'image') { 
+    return '<div style="text-align:center; margin:15px 0;"><img src="' + child.src + '" style="max-width:100%; border-radius:10px;"><p style="color:' + (child.captionColor||'#666') + '; margin-top:8px; font-style:italic;">' + escapeHtml(child.caption||'') + '</p></div>'; 
+  } 
+  return ''; 
+}
 
-    function renderManageTable() { 
-      const filter = document.getElementById('filterPage')?.value || 'all'; 
-      const tbody = document.getElementById('manageTableBody'); 
-      let allItems = []; 
-      for (let page in appData.contents) { 
-        if (filter === 'all' || filter === page) { 
-          appData.contents[page].forEach((item, idx) => allItems.push({ ...item, page, order: idx })); 
-        } 
-      } 
-      if (allItems.length === 0) { 
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888; padding:40px;">📭 Belum ada</td></tr>'; 
-        return; 
-      } 
-      tbody.innerHTML = allItems.map((item, idx) => { 
-        let preview = '', typeLabel = ''; 
-        if (item.type === 'text') { 
-          preview = `<div style="text-align:${item.align}; color:${item.color}; font-weight:${item.bold?'bold':'normal'}; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>[${item.category}]</b> ${escapeHtml(item.content.substring(0, 30))}</div>`; 
-          typeLabel = '<span class="badge">Teks</span>'; 
-        } else if (item.type === 'button') { 
-          preview = `<a href="#" style="color:${item.textColor}; background:${item.bgColor}; padding:4px 10px; border-radius:8px; text-decoration:none; font-size:11px;">${escapeHtml(item.label)}</a>`; 
-          typeLabel = '<span class="badge">Tombol</span>'; 
-        } else if (item.type === 'image') { 
-          preview = `<img src="${item.src}" class="thumb">`; 
-          typeLabel = '<span class="badge">Gambar</span>'; 
-        } else if (item.type === 'box') { 
-          preview = `<div style="background:${item.bgColor}; border:1px solid ${item.borderColor}; border-radius:6px; padding:8px; font-size:11px; cursor:pointer;" onclick="openBoxPopup(${item.id})">📦 ${escapeHtml(item.title||'Kotak')} (${item.children?.length||0})</div>`; 
-          typeLabel = '<span class="badge">Kotak</span>'; 
-        } else if (item.type === 'hof') { 
-          preview = `<div style="display:flex; align-items:center; gap:8px;"><img src="${item.imageSrc||''}" class="thumb"><div><b>${escapeHtml(item.name)}</b><br><small>${escapeHtml(item.title)}</small></div></div>`; 
-          typeLabel = '<span class="badge">HOF</span>'; 
-        } 
-        const pageNames = { beranda: 'Beranda', sepeda: 'Sepeda', info: 'Info', galeri: 'Galeri', hof: 'HOF' }; 
-        return `<tr><td style="text-align:center;">${idx + 1}</td><td>${preview}</td><td>${typeLabel}</td><td><span class="badge ${item.page}">${pageNames[item.page]}</span></td><td><div class="action-buttons"><button class="btn-reorder" onclick="moveContent(${item.id}, -1)" title="Naik">⬆️</button><button class="btn-reorder" onclick="moveContent(${item.id}, 1)" title="Turun">⬇️</button><button class="btn-edit" onclick="startEdit(${item.id})" title="Edit">✏️</button><button class="btn-delete" onclick="deleteContent(${item.id})" title="Hapus">🗑️</button></div></td></tr>`; 
-      }).join(''); 
-    }
+function closeBoxPopup(e) { 
+  if (e && e.target !== document.getElementById('boxPopupOverlay')) return; 
+  document.getElementById('boxPopupOverlay').style.display = 'none'; 
+  document.body.style.overflow = 'auto'; 
+}
 
-    function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function updateAllPreviews() { updateTextPreview(); updateButtonPreview(); updateImagePreview(); updateBoxPreview(); }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      ['textColorPicker','textColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'textColorHex' : 'textColorPicker'; document.getElementById(other).value = this.value; updateTextPreview(); }); });
-      document.getElementById('textContent').addEventListener('input', updateTextPreview); 
-      document.getElementById('textCategory').addEventListener('change', updateTextPreview); 
-      document.getElementById('textFont').addEventListener('change', updateTextPreview); 
-      ['textBold','textItalic','textUnderline'].forEach(id => document.getElementById(id).addEventListener('change', updateTextPreview));
-      ['btnTextColorPicker','btnTextColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'btnTextColorHex' : 'btnTextColorPicker'; document.getElementById(other).value = this.value; updateButtonPreview(); }); }); 
-      ['btnBgColorPicker','btnBgColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'btnBgColorHex' : 'btnBgColorPicker'; document.getElementById(other).value = this.value; updateButtonPreview(); }); }); 
-      document.getElementById('buttonLabel').addEventListener('input', updateButtonPreview); 
-      document.querySelectorAll('input[name="buttonShape"]').forEach(r => r.addEventListener('change', updateButtonPreview));
-      ['captionColorPicker','captionColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'captionColorHex' : 'captionColorPicker'; document.getElementById(other).value = this.value; updateImagePreview(); }); }); 
-      document.getElementById('imageFile').addEventListener('change', updateImagePreview); 
-      document.getElementById('imageCaption').addEventListener('input', updateImagePreview);
-      ['boxBgColor','boxBgColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Color') && !id.includes('Hex') ? 'boxBgColorHex' : 'boxBgColor'; document.getElementById(other).value = this.value; updateBoxPreview(); }); }); 
-      ['boxBorderColor','boxBorderColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Color') && !id.includes('Hex') ? 'boxBorderColorHex' : 'boxBorderColor'; document.getElementById(other).value = this.value; updateBoxPreview(); }); }); 
-      ['boxBorderWidth','boxBorderRadius','boxPadding'].forEach(id => document.getElementById(id).addEventListener('input', updateBoxPreview)); 
-      document.getElementById('boxTitle').addEventListener('input', updateBoxPreview);
-      ['childTextColorPicker','childTextColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'childTextColorHex' : 'childTextColorPicker'; document.getElementById(other).value = this.value; }); }); 
-      ['childBtnTextColor','childBtnTextColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Hex') ? 'childBtnTextColor' : 'childBtnTextColorHex'; document.getElementById(other).value = this.value; }); }); 
-      ['childBtnBgColor','childBtnBgColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Hex') ? 'childBtnBgColor' : 'childBtnBgColorHex'; document.getElementById(other).value = this.value; }); }); 
-      ['childCaptionColor','childCaptionColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Hex') ? 'childCaptionColor' : 'childCaptionColorHex'; document.getElementById(other).value = this.value; }); });
-      updateTextPreview(); 
-      updateButtonPreview(); 
-      updateImagePreview(); 
-      updateBoxPreview();
-    });
-    
-    loadData();
+function updateTextPreview() { 
+  const content = document.getElementById('textContent').value || 'Preview...'; 
+  const category = document.getElementById('textCategory').value; 
+  const tag = category === 'judul' ? 'h1' : category === 'subjudul' ? 'h2' : 'p'; 
+  const style = 'text-align:' + selectedAlignments.textAlign + '; color:' + document.getElementById('textColorHex').value + '; font-family:\'' + document.getElementById('textFont').value + '\', sans-serif; font-weight:' + (document.getElementById('textBold').checked?'bold':'normal') + '; font-style:' + (document.getElementById('textItalic').checked?'italic':'normal') + '; text-decoration:' + (document.getElementById('textUnderline').checked?'underline':'none') + ';'; 
+  document.getElementById('textPreview').innerHTML = '<' + tag + ' style="' + style + '">' + escapeHtml(content) + '</' + tag + '>'; 
+}
+
+function updateButtonPreview() { 
+  const label = document.getElementById('buttonLabel').value || 'Label'; 
+  const textColor = document.getElementById('btnTextColorHex').value; 
+  const bgColor = document.getElementById('btnBgColorHex').value; 
+  const shape = document.querySelector('input[name="buttonShape"]:checked').value; 
+  const shapes = { 
+    'rounded-rect': 'padding:12px 30px; border-radius:12px;', 
+    'rounded-square': 'padding:20px; border-radius:12px; width:80px; height:80px; display:inline-flex; align-items:center; justify-content:center;', 
+    'circle': 'padding:20px; border-radius:50%; width:80px; height:80px; display:inline-flex; align-items:center; justify-content:center;', 
+    'pill': 'padding:12px 35px; border-radius:50px;' 
+  }; 
+  document.getElementById('buttonPreview').innerHTML = '<a href="#" style="color:' + textColor + '; background:' + bgColor + '; ' + shapes[shape] + ' display:inline-block; text-decoration:none; font-weight:600;">' + escapeHtml(label) + '</a>'; 
+}
+
+function updateImagePreview() { 
+  const fileInput = document.getElementById('imageFile'); 
+  if (fileInput.files[0]) { 
+    const reader = new FileReader(); 
+    reader.onload = (e) => { 
+      document.getElementById('imagePreview').innerHTML = '<img src="' + e.target.result + '" style="max-width:300px; border-radius:10px;"><p style="color:' + document.getElementById('captionColorHex').value + '; margin-top:10px;">' + escapeHtml(document.getElementById('imageCaption').value || 'Caption') + '</p>'; 
+    }; 
+    reader.readAsDataURL(fileInput.files[0]); 
+  } else { 
+    document.getElementById('imagePreview').innerHTML = '<p style="color:#999;">📷 Pilih gambar</p>'; 
+  } 
+}
+
+function updateBoxPreview() { 
+  const bgColor = document.getElementById('boxBgColorHex').value; 
+  const borderColor = document.getElementById('boxBorderColorHex').value; 
+  const borderWidth = document.getElementById('boxBorderWidth').value; 
+  const borderRadius = document.getElementById('boxBorderRadius').value; 
+  const padding = document.getElementById('boxPadding').value; 
+  const align = selectedAlignments.boxAlign; 
+  const title = document.getElementById('boxTitle').value || 'Judul Kotak'; 
+  let childrenHtml = '<h4 style="margin:0 0 10px 0; color:#333; font-family:Audiowide,sans-serif;">' + escapeHtml(title) + '</h4>'; 
+  currentBoxChildren.forEach(child => { 
+    if (child.type === 'text') { 
+      const tag = child.category === 'judul' ? 'h3' : child.category === 'subjudul' ? 'h4' : 'p'; 
+      childrenHtml += '<' + tag + ' style="text-align:' + child.align + '; color:' + child.color + '; font-family:\'' + child.fontFamily + '\', sans-serif; font-weight:' + (child.bold?'bold':'normal') + '; font-style:' + (child.italic?'italic':'normal') + '; text-decoration:' + (child.underline?'underline':'none') + '; margin:8px 0;">' + escapeHtml(child.content) + '</' + tag + '>'; 
+    } else if (child.type === 'button') { 
+      const shapes = {'rounded-rect':'padding:8px 20px; border-radius:8px;','rounded-square':'padding:15px; border-radius:8px;','circle':'padding:15px; border-radius:50%;','pill':'padding:8px 25px; border-radius:50px;'}; 
+      childrenHtml += '<a href="#" style="color:' + child.textColor + '; background:' + child.bgColor + '; ' + shapes[child.shape] + ' display:inline-block; text-decoration:none; font-weight:600; font-size:13px; margin:8px 5px;">' + escapeHtml(child.label) + '</a>'; 
+    } else if (child.type === 'image') { 
+      childrenHtml += '<img src="' + child.src + '" style="max-width:150px; border-radius:8px; margin:8px 0;"><p style="color:' + (child.captionColor||'#666') + '; font-size:12px; margin:4px 0;">' + escapeHtml(child.caption||'') + '</p>'; 
+    } 
+  }); 
+  if (currentBoxChildren.length === 0) childrenHtml += '<p style="color:#999; font-style:italic; margin:0;">Kotak kosong - tambahkan item di atas</p>'; 
+  document.getElementById('boxPreview').innerHTML = '<div style="background:' + bgColor + '; border:' + borderWidth + 'px solid ' + borderColor + '; border-radius:' + borderRadius + 'px; padding:' + padding + 'px; text-align:' + align + ';">' + childrenHtml + '</div>'; 
+}
+
+function renderManageTable() { 
+  const filter = document.getElementById('filterPage') ? document.getElementById('filterPage').value : 'all'; 
+  const tbody = document.getElementById('manageTableBody'); 
+  let allItems = []; 
+  for (let page in appData.contents) { 
+    if (filter === 'all' || filter === page) { 
+      appData.contents[page].forEach((item, idx) => allItems.push({ ...item, page, order: idx })); 
+    } 
+  } 
+  if (allItems.length === 0) { 
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888; padding:40px;">📭 Belum ada</td></tr>'; 
+    return; 
+  } 
+  tbody.innerHTML = allItems.map((item, idx) => { 
+    let preview = '', typeLabel = ''; 
+    if (item.type === 'text') { 
+      preview = '<div style="text-align:' + item.align + '; color:' + item.color + '; font-weight:' + (item.bold?'bold':'normal') + '; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>[' + item.category + ']</b> ' + escapeHtml(item.content.substring(0, 30)) + '</div>'; 
+      typeLabel = '<span class="badge">Teks</span>'; 
+    } else if (item.type === 'button') { 
+      preview = '<a href="#" style="color:' + item.textColor + '; background:' + item.bgColor + '; padding:4px 10px; border-radius:8px; text-decoration:none; font-size:11px;">' + escapeHtml(item.label) + '</a>'; 
+      typeLabel = '<span class="badge">Tombol</span>'; 
+    } else if (item.type === 'image') { 
+      preview = '<img src="' + item.src + '" class="thumb">'; 
+      typeLabel = '<span class="badge">Gambar</span>'; 
+    } else if (item.type === 'box') { 
+      preview = '<div style="background:' + item.bgColor + '; border:1px solid ' + item.borderColor + '; border-radius:6px; padding:8px; font-size:11px; cursor:pointer;" onclick="openBoxPopup(' + item.id + ')">📦 ' + escapeHtml(item.title||'Kotak') + ' (' + (item.children ? item.children.length : 0) + ')</div>'; 
+      typeLabel = '<span class="badge">Kotak</span>'; 
+    } else if (item.type === 'hof') { 
+      preview = '<div style="display:flex; align-items:center; gap:8px;"><img src="' + (item.imageSrc||'') + '" class="thumb"><div><b>' + escapeHtml(item.name) + '</b><br><small>' + escapeHtml(item.title) + '</small></div></div>'; 
+      typeLabel = '<span class="badge">HOF</span>'; 
+    } 
+    const pageNames = { beranda: 'Beranda', sepeda: 'Sepeda', info: 'Info', galeri: 'Galeri', hof: 'HOF' }; 
+    return '<tr><td style="text-align:center;">' + (idx + 1) + '</td><td>' + preview + '</td><td>' + typeLabel + '</td><td><span class="badge ' + item.page + '">' + pageNames[item.page] + '</span></td><td><div class="action-buttons"><button class="btn-reorder" onclick="moveContent(' + item.id + ', -1)" title="Naik">⬆️</button><button class="btn-reorder" onclick="moveContent(' + item.id + ', 1)" title="Turun">⬇️</button><button class="btn-edit" onclick="startEdit(' + item.id + ')" title="Edit">✏️</button><button class="btn-delete" onclick="deleteContent(' + item.id + ')" title="Hapus">🗑️</button></div></td></tr>'; 
+  }).join(''); 
+}
+
+function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+document.addEventListener('DOMContentLoaded', () => {
+  ['textColorPicker','textColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'textColorHex' : 'textColorPicker'; document.getElementById(other).value = this.value; updateTextPreview(); }); });
+  document.getElementById('textContent').addEventListener('input', updateTextPreview); 
+  document.getElementById('textCategory').addEventListener('change', updateTextPreview); 
+  document.getElementById('textFont').addEventListener('change', updateTextPreview); 
+  ['textBold','textItalic','textUnderline'].forEach(id => document.getElementById(id).addEventListener('change', updateTextPreview));
+  ['btnTextColorPicker','btnTextColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'btnTextColorHex' : 'btnTextColorPicker'; document.getElementById(other).value = this.value; updateButtonPreview(); }); }); 
+  ['btnBgColorPicker','btnBgColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'btnBgColorHex' : 'btnBgColorPicker'; document.getElementById(other).value = this.value; updateButtonPreview(); }); }); 
+  document.getElementById('buttonLabel').addEventListener('input', updateButtonPreview); 
+  document.querySelectorAll('input[name="buttonShape"]').forEach(r => r.addEventListener('change', updateButtonPreview));
+  ['captionColorPicker','captionColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'captionColorHex' : 'captionColorPicker'; document.getElementById(other).value = this.value; updateImagePreview(); }); }); 
+  document.getElementById('imageFile').addEventListener('change', updateImagePreview); 
+  document.getElementById('imageCaption').addEventListener('input', updateImagePreview);
+  ['boxBgColor','boxBgColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Color') && !id.includes('Hex') ? 'boxBgColorHex' : 'boxBgColor'; document.getElementById(other).value = this.value; updateBoxPreview(); }); }); 
+  ['boxBorderColor','boxBorderColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Color') && !id.includes('Hex') ? 'boxBorderColorHex' : 'boxBorderColor'; document.getElementById(other).value = this.value; updateBoxPreview(); }); }); 
+  ['boxBorderWidth','boxBorderRadius','boxPadding'].forEach(id => document.getElementById(id).addEventListener('input', updateBoxPreview)); 
+  document.getElementById('boxTitle').addEventListener('input', updateBoxPreview);
+  ['childTextColorPicker','childTextColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Picker') ? 'childTextColorHex' : 'childTextColorPicker'; document.getElementById(other).value = this.value; }); }); 
+  ['childBtnTextColor','childBtnTextColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Hex') ? 'childBtnTextColor' : 'childBtnTextColorHex'; document.getElementById(other).value = this.value; }); }); 
+  ['childBtnBgColor','childBtnBgColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Hex') ? 'childBtnBgColor' : 'childBtnBgColorHex'; document.getElementById(other).value = this.value; }); }); 
+  ['childCaptionColor','childCaptionColorHex'].forEach(id => { document.getElementById(id).addEventListener('input', function() { const other = id.includes('Hex') ? 'childCaptionColor' : 'childCaptionColorHex'; document.getElementById(other).value = this.value; }); });
+  updateTextPreview(); 
+  updateButtonPreview(); 
+  updateImagePreview(); 
+  updateBoxPreview();
+});
+
+loadData();
   </script>
 </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </html>
+                                                       </html>
