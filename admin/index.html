@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Ndukuh Cycling</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  
+  <style>
+    *::selection { background: #ffcd06 !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; text-shadow: none !important; }
+    *::-moz-selection { background: #ffcd06 !important; color: #000000 !important; }
+    .admin-main ::selection, .admin-sidebar ::selection { background: #e4c63b !important; color: #000 !important; }
+    * { -webkit-tap-highlight-color: rgba(255, 205, 6, 0.4); }
+    input, textarea, select { -webkit-user-select: text !important; user-select: text !important; }
+    .admin-dashboard { display: block !important; }
+  </style>
+</head>
+<body>
+  <div class="admin-dashboard" id="adminDashboard">
+    <aside class="admin-sidebar">
+      <div class="sidebar-logo"><h1>⚙️ NDUKUH</h1><small>Admin Dashboard</small></div>
+      <ul class="sidebar-menu">
+        <li class="active" onclick="switchPanel('panelTeks', this)"><span class="icon">✍️</span> Tambah Teks</li>
+        <li onclick="switchPanel('panelTombol', this)"><span class="icon">🔘</span> Tambah Tombol</li>
+        <li onclick="switchPanel('panelGambar', this)"><span class="icon">🖼️</span> Tambah Gambar</li>
+        <li onclick="switchPanel('panelKotak', this)"><span class="icon">📦</span> Tambah Kotak</li>
+        <li onclick="switchPanel('panelKelola', this)"><span class="icon">📋</span> Kelola Konten</li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="../" target="_blank">🌐 Lihat Website</a>
+        <button onclick="resetAllData()">🧹 Reset Semua Data</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-header">
+        <h1 id="panelTitle">✍️ Tambah Teks</h1>
+        <div class="breadcrumb">Dashboard / <span id="breadcrumbCurrent">Tambah Teks</span></div>
+      </div>
+
+      <!-- PANEL TEKS -->
+      <div class="admin-panel active" id="panelTeks">
+        <h2>✍️ Tambah Teks Baru</h2>
+        <div class="form-group"><label>📌 Kategori</label><select id="textCategory"><option value="judul">🔷 Judul (H1)</option><option value="subjudul">🔹 Subjudul (H2)</option><option value="paragraf" selected>📝 Paragraf (P)</option></select></div>
+        <div class="form-group"><label>📄 Isi Teks</label><textarea id="textContent" placeholder="Tulis konten..."></textarea></div>
+        <div class="form-group"><label>🔤 Font</label><select id="textFont"><option value="Poppins" selected>Poppins</option><option value="Arial">Arial</option><option value="PTSerif">PT Serif</option><option value="Audiowide">Audiowide</option><option value="Instrumentserif">Instrument Serif</option><option value="Inter">Inter</option><option value="Courier New">Courier New</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select></div>
+        <div class="form-group"><label>📐 Perataan</label><div class="align-group"><button type="button" class="align-btn selected" data-align="left" onclick="selectAlign('textAlign', this)">⬅ KIRI</button><button type="button" class="align-btn" data-align="center" onclick="selectAlign('textAlign', this)">⬛ TENGAH</button><button type="button" class="align-btn" data-align="right" onclick="selectAlign('textAlign', this)">➡ KANAN</button><button type="button" class="align-btn" data-align="justify" onclick="selectAlign('textAlign', this)">☰ JUSTIFY</button></div></div>
+        <div class="form-group"><label>📋 Jenis Daftar</label><select id="textList"><option value="none" selected>Tidak Ada</option><option value="ordered">🔢 Nomor (1, 2, 3)</option><option value="unordered">⚫ Titik (•)</option></select></div>
+        <div class="form-group"><label>🎨 Warna Teks</label><div class="color-input"><input type="color" id="textColorPicker" value="#000000"><input type="text" id="textColorHex" value="#000000"></div></div>
+        <div class="form-group"><label>✨ Gaya Teks</label><div class="style-options"><label class="checkbox-label"><input type="checkbox" id="textBold"> <b>Tebal</b></label><label class="checkbox-label"><input type="checkbox" id="textItalic"> <i>Miring</i></label><label class="checkbox-label"><input type="checkbox" id="textUnderline"> <u>Garis Bawah</u></label></div></div>
+        <div class="form-group"><label>📍 Halaman</label><select id="textTarget"><option value="beranda">🏠 Beranda</option><option value="sepeda">🚴 Sepeda</option><option value="info">📢 Info</option><option value="galeri">📸 Galeri Gowes</option><option value="hof">🏆 Hall Of Fame</option></select></div>
+        <button class="btn-submit" onclick="addText()" id="btnTextSubmit">✨ TAMBAH TEKS</button>
+        <div class="data-section"><h3>👁️ PREVIEW</h3><div id="textPreview" class="preview-box"></div></div>
+      </div>
+
+      <!-- PANEL TOMBOL -->
+      <div class="admin-panel" id="panelTombol">
+        <h2>🔘 Tambah Tombol</h2>
+        <div class="form-group"><label>🏷️ Label</label><input type="text" id="buttonLabel" placeholder="Contoh: Daftar Sekarang"></div>
+        <div class="form-group"><label>🔗 Link</label><input type="url" id="buttonLink" placeholder="https://..."></div>
+        <div class="form-group"><label>🎨 Bentuk</label><div class="shape-options"><label class="shape-label"><input type="radio" name="buttonShape" value="rounded-rect" checked><div class="shape-preview rounded-rect"></div><span>P. Panjang</span></label><label class="shape-label"><input type="radio" name="buttonShape" value="rounded-square"><div class="shape-preview rounded-square"></div><span>Persegi</span></label><label class="shape-label"><input type="radio" name="buttonShape" value="circle"><div class="shape-preview circle-shape"></div><span>Lingkaran</span></label><label class="shape-label"><input type="radio" name="buttonShape" value="pill"><div class="shape-preview pill"></div><span>Pill</span></label></div></div>
+        <div class="form-group"><label>🖼️ Gambar Tombol (Opsional)</label><input type="file" id="buttonImage" accept="image/*"><small>Jika diisi, tombol pakai gambar ini</small></div>
+        <div class="form-group"><label>🎨 Warna Teks</label><div class="color-input"><input type="color" id="btnTextColorPicker" value="#ffffff"><input type="text" id="btnTextColorHex" value="#ffffff"></div></div>
+        <div class="form-group"><label>🎨 Warna Background</label><div class="color-input"><input type="color" id="btnBgColorPicker" value="#e4c63b"><input type="text" id="btnBgColorHex" value="#e4c63b"></div></div>
+        <div class="form-group"><label>📐 Perataan</label><div class="align-group" style="grid-template-columns: repeat(3, 1fr);"><button type="button" class="align-btn selected" data-align="center" onclick="selectAlign('buttonAlign', this)">⬛ TENGAH</button><button type="button" class="align-btn" data-align="left" onclick="selectAlign('buttonAlign', this)">⬅ KIRI</button><button type="button" class="align-btn" data-align="right" onclick="selectAlign('buttonAlign', this)">➡ KANAN</button></div></div>
+        <div class="form-group"><label>📍 Halaman</label><select id="buttonTarget"><option value="beranda">🏠 Beranda</option><option value="sepeda">🚴 Sepeda</option><option value="info">📢 Info</option><option value="galeri">📸 Galeri Gowes</option><option value="hof">🏆 Hall Of Fame</option></select></div>
+        <button class="btn-submit" onclick="addButton()" id="btnButtonSubmit">✨ TAMBAH TOMBOL</button>
+        <div class="data-section"><h3>👁️ PREVIEW</h3><div id="buttonPreview" class="preview-box" style="text-align: center;"></div></div>
+      </div>
+
+      <!-- PANEL GAMBAR -->
+      <div class="admin-panel" id="panelGambar">
+        <h2>🖼️ Tambah Gambar</h2>
+        <div class="form-group"><label>📁 Pilih Gambar</label><input type="file" id="imageFile" accept="image/*"></div>
+        <div class="form-group"><label>🔗 Link (Opsional)</label><input type="url" id="imageLink" placeholder="https://..."><small>Jika diisi, gambar jadi tombol</small></div>
+        <div class="form-group"><label>📝 Caption</label><input type="text" id="imageCaption" placeholder="Keterangan gambar"></div>
+        <div class="form-group"><label>🎨 Warna Caption</label><div class="color-input"><input type="color" id="captionColorPicker" value="#666666"><input type="text" id="captionColorHex" value="#666666"></div></div>
+        <div class="form-group"><label>📐 Perataan</label><div class="align-group" style="grid-template-columns: repeat(3, 1fr);"><button type="button" class="align-btn" data-align="left" onclick="selectAlign('imageAlign', this)">⬅ KIRI</button><button type="button" class="align-btn selected" data-align="center" onclick="selectAlign('imageAlign', this)">⬛ TENGAH</button><button type="button" class="align-btn" data-align="right" onclick="selectAlign('imageAlign', this)">➡ KANAN</button></div></div>
+        <div class="form-group"><label>📍 Halaman</label><select id="imageTarget"><option value="beranda">🏠 Beranda</option><option value="sepeda">🚴 Sepeda</option><option value="info">📢 Info</option><option value="galeri">📸 Galeri Gowes</option><option value="hof">🏆 Hall Of Fame</option></select></div>
+        <button class="btn-submit" onclick="addImage()" id="btnImageSubmit">📤 UPLOAD</button>
+        <div class="data-section"><h3>👁️ PREVIEW</h3><div id="imagePreview" class="preview-box" style="text-align: center;"></div></div>
+      </div>
+
+      <!-- PANEL KOTAK -->
+      <div class="admin-panel" id="panelKotak">
+        <h2>📦 Tambah Kotak Kontainer</h2>
+        <p style="color:#aaa; margin-bottom:20px; font-size:14px;">Kotak bisa berisi teks, tombol, dan gambar. Kotak juga bisa diklik di website untuk menampilkan popup.</p>
+        <div class="form-group"><label>📌 Judul Kotak (untuk popup)</label><input type="text" id="boxTitle" placeholder="Contoh: Prestasi Tim 2024"></div>
+        <div class="form-group"><label>🎨 Warna Background</label><div class="color-input"><input type="color" id="boxBgColor" value="#ffffff"><input type="text" id="boxBgColorHex" value="#ffffff"></div></div>
+        <div class="form-group"><label>🖼️ Warna Border</label><div class="color-input"><input type="color" id="boxBorderColor" value="#000000"><input type="text" id="boxBorderColorHex" value="#000000"></div></div>
+        <div class="form-group"><label>📏 Ketebalan Border (px)</label><input type="number" id="boxBorderWidth" value="2" min="0" max="20"></div>
+        <div class="form-group"><label>🔘 Kelengkungan Sudut (px)</label><input type="number" id="boxBorderRadius" value="12" min="0" max="50"></div>
+        <div class="form-group"><label>📐 Padding (px)</label><input type="number" id="boxPadding" value="20" min="0" max="100"></div>
+        <div class="form-group"><label>📐 Perataan Isi</label><div class="align-group"><button type="button" class="align-btn selected" data-align="left" onclick="selectAlign('boxAlign', this)">⬅ KIRI</button><button type="button" class="align-btn" data-align="center" onclick="selectAlign('boxAlign', this)">⬛ TENGAH</button><button type="button" class="align-btn" data-align="right" onclick="selectAlign('boxAlign', this)">➡ KANAN</button></div></div>
+        <div class="form-group"><label>🖱️ Aktifkan Klik untuk Popup</label><div class="style-options"><label class="checkbox-label"><input type="checkbox" id="boxClickable" checked> <b>Ya, kotak bisa diklik untuk membuka popup</b></label></div></div>
+        <h3 style="color:#e4c63b; margin: 30px 0 15px 0; font-family: 'Audiowide', sans-serif; font-size: 16px;">📝 Isi Kotak</h3>
+        <div class="box-children-actions"><button type="button" class="btn-add-child" onclick="showChildForm('text')">➕ Tambah Teks</button><button type="button" class="btn-add-child" onclick="showChildForm('button')">➕ Tambah Tombol</button><button type="button" class="btn-add-child" onclick="showChildForm('image')">➕ Tambah Gambar</button></div>
+        <div class="child-form" id="childTextForm" style="display:none;"><h4>✍️ Teks dalam Kotak</h4><div class="form-group"><label>Kategori</label><select id="childTextCategory"><option value="judul">Judul</option><option value="subjudul">Subjudul</option><option value="paragraf" selected>Paragraf</option></select></div><div class="form-group"><label>Isi Teks</label><textarea id="childTextContent" placeholder="Tulis di sini..."></textarea></div><div class="form-group"><label>Font</label><select id="childTextFont"><option value="Poppins" selected>Poppins</option><option value="Arial">Arial</option><option value="PTSerif">PT Serif</option><option value="Audiowide">Audiowide</option></select></div><div class="form-group"><label>Perataan</label><div class="align-group"><button type="button" class="align-btn selected" data-align="left" onclick="selectChildAlign('childTextAlign', this)">⬅</button><button type="button" class="align-btn" data-align="center" onclick="selectChildAlign('childTextAlign', this)">⬛</button><button type="button" class="align-btn" data-align="right" onclick="selectChildAlign('childTextAlign', this)">➡</button></div></div><div class="form-group"><label>Warna Teks</label><div class="color-input"><input type="color" id="childTextColorPicker" value="#000000"><input type="text" id="childTextColorHex" value="#000000"></div></div><div class="form-group"><label>Gaya</label><div class="style-options"><label class="checkbox-label"><input type="checkbox" id="childTextBold"> <b>Tebal</b></label><label class="checkbox-label"><input type="checkbox" id="childTextItalic"> <i>Miring</i></label><label class="checkbox-label"><input type="checkbox" id="childTextUnderline"> <u>Garis</u></label></div></div><div class="child-form-actions"><button type="button" class="btn-submit" onclick="addChildToBox('text')">✅ Tambahkan</button><button type="button" class="btn-cancel" onclick="hideChildForms()">❌ Batal</button></div></div>
+        <div class="child-form" id="childButtonForm" style="display:none;"><h4>🔘 Tombol dalam Kotak</h4><div class="form-group"><label>Label</label><input type="text" id="childButtonLabel" placeholder="Label tombol"></div><div class="form-group"><label>Link</label><input type="url" id="childButtonLink" placeholder="https://..."></div><div class="form-group"><label>Bentuk</label><select id="childButtonShape"><option value="rounded-rect">Persegi Panjang</option><option value="rounded-square">Persegi</option><option value="circle">Lingkaran</option><option value="pill">Pill</option></select></div><div class="form-group"><label>Warna Teks</label><div class="color-input"><input type="color" id="childBtnTextColor" value="#ffffff"><input type="text" id="childBtnTextColorHex" value="#ffffff"></div></div><div class="form-group"><label>Warna Background</label><div class="color-input"><input type="color" id="childBtnBgColor" value="#e4c63b"><input type="text" id="childBtnBgColorHex" value="#e4c63b"></div></div><div class="child-form-actions"><button type="button" class="btn-submit" onclick="addChildToBox('button')">✅ Tambahkan</button><button type="button" class="btn-cancel" onclick="hideChildForms()">❌ Batal</button></div></div>
+        <div class="child-form" id="childImageForm" style="display:none;"><h4>🖼️ Gambar dalam Kotak</h4><div class="form-group"><label>Pilih Gambar</label><input type="file" id="childImageFile" accept="image/*"></div><div class="form-group"><label>Link (Opsional)</label><input type="url" id="childImageLink" placeholder="https://..."></div><div class="form-group"><label>Caption</label><input type="text" id="childImageCaption" placeholder="Keterangan"></div><div class="form-group"><label>Warna Caption</label><div class="color-input"><input type="color" id="childCaptionColor" value="#666666"><input type="text" id="childCaptionColorHex" value="#666666"></div></div><div class="child-form-actions"><button type="button" class="btn-submit" onclick="addChildToBox('image')">✅ Tambahkan</button><button type="button" class="btn-cancel" onclick="hideChildForms()">❌ Batal</button></div></div>
+        <div class="children-list" id="childrenList"><p style="color:#888; font-style:italic;">Belum ada item di kotak.</p></div>
+        <div class="form-group" style="margin-top: 30px;"><label>📍 Halaman</label><select id="boxTarget"><option value="beranda">🏠 Beranda</option><option value="sepeda">🚴 Sepeda</option><option value="info">📢 Info</option><option value="galeri">📸 Galeri Gowes</option><option value="hof">🏆 Hall Of Fame</option></select></div>
+        <button class="btn-submit" onclick="addBox()" id="btnBoxSubmit">📦 SIMPAN KOTAK</button>
+        <div class="data-section"><h3>👁️ PREVIEW KOTAK</h3><div id="boxPreview" class="preview-box" style="background:#f0f0f0;"></div></div>
+      </div>
+
+      <!-- PANEL KELOLA -->
+      <div class="admin-panel" id="panelKelola">
+        <h2>📋 Kelola Semua Konten</h2>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;"><button class="btn-submit" style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); font-size: 12px; padding: 10px 20px;" onclick="showQuickAdd('galeri')">📸 Quick Add Galeri</button><button class="btn-submit" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); font-size: 12px; padding: 10px 20px;" onclick="showQuickAdd('hof')">🏆 Quick Add HOF</button></div>
+        <div id="quickAddForm" style="display: none; background: rgba(228,198,59,0.1); border: 2px solid #e4c63b; border-radius: 12px; padding: 20px; margin-bottom: 20px;"><h3 style="color: #e4c63b; margin-top: 0;" id="quickAddTitle">Quick Add</h3><div id="galeriQuickAdd" style="display: none;"><div class="form-group"><label>📁 Pilih Foto (bisa banyak)</label><input type="file" id="quickGaleriFile" accept="image/*" multiple></div><div class="form-group"><label>📝 Caption (Opsional)</label><input type="text" id="quickGaleriCaption" placeholder="Keterangan foto"></div><button class="btn-submit" onclick="executeQuickAddGaleri()">📸 Upload ke Galeri</button><button class="btn-cancel" onclick="hideQuickAdd()" style="margin-left: 10px;">Batal</button></div><div id="hofQuickAdd" style="display: none;"><div class="form-group"><label>📁 Foto Pembalap</label><input type="file" id="quickHOFImage" accept="image/*"></div><div class="form-group"><label>👤 Nama</label><input type="text" id="quickHOFName" placeholder="Nama pembalap"></div><div class="form-group"><label>🏅 Prestasi / Gelar</label><input type="text" id="quickHOFTitle" placeholder="Contoh: Juara 1 Night Race 2024"></div><div class="form-group"><label>📝 Deskripsi (Opsional)</label><textarea id="quickHOFDesc" placeholder="Deskripsi singkat..."></textarea></div><button class="btn-submit" onclick="executeQuickAddHOF()">🏆 Tambah ke HOF</button><button class="btn-cancel" onclick="hideQuickAdd()" style="margin-left: 10px;">Batal</button></div></div>
+        <div class="form-group"><label>🔍 Filter Halaman</label><select id="filterPage" onchange="renderManageTable()"><option value="all">📂 Semua</option><option value="beranda">🏠 Beranda</option><option value="sepeda">🚴 Sepeda</option><option value="info">📢 Info</option><option value="galeri">📸 Galeri Gowes</option><option value="hof">🏆 Hall Of Fame</option></select></div>
+        <div class="data-section" style="border-top: none; padding-top: 0;"><table class="data-table"><thead><tr><th>Urutan</th><th>Preview</th><th>Tipe</th><th>Halaman</th><th>Aksi</th></tr></thead><tbody id="manageTableBody"></tbody></table></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="box-popup-overlay" id="boxPopupOverlay" onclick="closeBoxPopup(event)"><div class="box-popup-content" id="boxPopupContent" onclick="event.stopPropagation()"><button class="box-popup-close" onclick="closeBoxPopup()">✕</button><div id="boxPopupBody"></div></div></div>
+
+  <script>
+// ================= DATA =================
+let appData = { contents: { beranda: [], sepeda: [], info: [], galeri: [], hof: [] } };
+let selectedAlignments = { textAlign: 'left', imageAlign: 'center', boxAlign: 'left', buttonAlign: 'center', childTextAlign: 'left' };
+let currentBoxChildren = [];
+let editingId = null;
+let editingPage = null;
+
+// ★★★ PERBAIKAN UTAMA: pastikan semua key selalu ada ★★★
+function loadData() {
+  try {
+    const saved = localStorage.getItem('ndukuData');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.contents) {
+        // Merge: pakai data lama, tapi pastikan key galeri & hof ADA
+        appData.contents.beranda = parsed.contents.beranda || [];
+        appData.contents.sepeda = parsed.contents.sepeda || [];
+        appData.contents.info = parsed.contents.info || [];
+        appData.contents.galeri = parsed.contents.galeri || [];
+        appData.contents.hof = parsed.contents.hof || [];
+      }
+    }
+  } catch(e) {
+    alert('⚠️ Error membaca data: ' + e.message);
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('ndukuData', JSON.stringify(appData));
+  } catch(e) {
+    alert('⚠️ Error menyimpan data: ' + e.message + '\n\nKemungkinan storage penuh. Hapus beberapa gambar lama.');
+  }
+}
+
+function resetAllData() {
+  if (confirm('🧹 Yakin hapus SEMUA konten? Data tidak bisa dikembalikan!')) {
+    localStorage.removeItem('ndukuData');
+    appData = { contents: { beranda: [], sepeda: [], info: [], galeri: [], hof: [] } };
+    renderManageTable();
+    alert('✅ Semua data dibersihkan!');
+  }
+}
+
+// ================= NAVIGASI =================
+function switchPanel(panelId, el) {
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-menu li').forEach(t => t.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  el.classList.add('active');
+  const titles = {
+    'panelTeks': ['✍️ Tambah Teks', 'Tambah Teks'],
+    'panelTombol': ['🔘 Tambah Tombol', 'Tambah Tombol'],
+    'panelGambar': ['🖼️ Tambah Gambar', 'Tambah Gambar'],
+    'panelKotak': ['📦 Tambah Kotak', 'Tambah Kotak'],
+    'panelKelola': ['📋 Kelola Konten', 'Kelola Konten']
+  };
+  document.getElementById('panelTitle').textContent = titles[panelId][0];
+  document.getElementById('breadcrumbCurrent').textContent = titles[panelId][1];
+  if (panelId === 'panelKelola') { renderManageTable(); hideQuickAdd(); }
+  if (panelId === 'panelKotak' && !editingId) { currentBoxChildren = []; renderChildrenList(); updateBoxPreview(); }
+}
+
+function selectAlign(group, btn) {
+  btn.parentElement.querySelectorAll('.align-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedAlignments[group] = btn.dataset.align;
+  updateAllPreviews();
+}
+
+function selectChildAlign(group, btn) {
+  btn.parentElement.querySelectorAll('.align-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedAlignments[group] = btn.dataset.align;
+}
+
+function findItem(id) {
+  for (let page in appData.contents) {
+    const idx = appData.contents[page].findIndex(item => item.id === id);
+    if (idx !== -1) return { page, idx, item: appData.contents[page][idx] };
+  }
+  return null;
+}
+
+// ★★★ PERBAIKAN: helper aman untuk push ke halaman mana pun ★★★
+function safePush(target, data) {
+  if (!appData.contents[target]) {
+    appData.contents[target] = [];
+  }
+  appData.contents[target].push(data);
+}
+
+// ================= TEKS =================
+function addText() {
+  try {
+    const category = document.getElementById('textCategory').value;
+    const content = document.getElementById('textContent').value.trim();
+    if (!content) { alert('⚠️ Isi teks wajib!'); return; }
+    const target = document.getElementById('textTarget').value;
+    const data = {
+      type: 'text', category, content,
+      align: selectedAlignments.textAlign,
+      color: document.getElementById('textColorHex').value,
+      fontFamily: document.getElementById('textFont').value,
+      listType: document.getElementById('textList').value,
+      bold: document.getElementById('textBold').checked,
+      italic: document.getElementById('textItalic').checked,
+      underline: document.getElementById('textUnderline').checked
+    };
+    if (editingId && editingPage) {
+      const found = findItem(editingId);
+      if (found) { Object.assign(found.item, data); saveData(); alert('✅ Teks diperbarui!'); resetEditMode(); }
+    } else {
+      data.id = Date.now();
+      safePush(target, data);
+      saveData();
+      alert('✅ Teks ditambahkan ke ' + target + '!');
+    }
+    document.getElementById('textContent').value = '';
+    document.getElementById('textBold').checked = false;
+    document.getElementById('textItalic').checked = false;
+    document.getElementById('textUnderline').checked = false;
+    renderManageTable();
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
+}
+
+// ================= TOMBOL =================
+function addButton() {
+  try {
+    const label = document.getElementById('buttonLabel').value.trim();
+    const link = document.getElementById('buttonLink').value.trim();
+    if (!label) { alert('⚠️ Label wajib!'); return; }
+    if (!link) { alert('⚠️ Link wajib!'); return; }
+    const target = document.getElementById('buttonTarget').value;
+    const imageFile = document.getElementById('buttonImage').files[0];
+    const shape = document.querySelector('input[name="buttonShape"]:checked').value;
+    const data = {
+      type: 'button', label, link,
+      textColor: document.getElementById('btnTextColorHex').value,
+      bgColor: document.getElementById('btnBgColorHex').value,
+      shape, align: selectedAlignments.buttonAlign
+    };
+    const saveBtn = (imageSrc) => {
+      data.imageSrc = imageSrc;
+      if (editingId && editingPage) {
+        const found = findItem(editingId);
+        if (found) { Object.assign(found.item, data); if (imageSrc) found.item.imageSrc = imageSrc; saveData(); alert('✅ Tombol diperbarui!'); resetEditMode(); }
+      } else {
+        data.id = Date.now();
+        safePush(target, data);
+        saveData();
+        alert('✅ Tombol ditambahkan ke ' + target + '!');
+      }
+      document.getElementById('buttonLabel').value = '';
+      document.getElementById('buttonLink').value = '';
+      document.getElementById('buttonImage').value = '';
+      renderManageTable();
+    };
+    if (imageFile) {
+      const reader = new FileReader();
+      reader.onload = (e) => saveBtn(e.target.result);
+      reader.onerror = () => alert('❌ Gagal membaca gambar!');
+      reader.readAsDataURL(imageFile);
+    } else { saveBtn(null); }
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
+}
+
+// ================= GAMBAR =================
+function addImage() {
+  try {
+    const fileInput = document.getElementById('imageFile');
+    const target = document.getElementById('imageTarget').value;
+    const saveImg = (src) => {
+      const data = {
+        type: 'image', src,
+        caption: document.getElementById('imageCaption').value.trim(),
+        captionColor: document.getElementById('captionColorHex').value,
+        align: selectedAlignments.imageAlign,
+        link: document.getElementById('imageLink').value.trim()
+      };
+      if (editingId && editingPage) {
+        const found = findItem(editingId);
+        if (found) { Object.assign(found.item, data); saveData(); alert('✅ Gambar diperbarui!'); resetEditMode(); }
+      } else {
+        data.id = Date.now();
+        safePush(target, data);
+        saveData();
+        alert('✅ Gambar ditambahkan ke ' + target + '!');
+      }
+      fileInput.value = '';
+      document.getElementById('imageCaption').value = '';
+      document.getElementById('imageLink').value = '';
+      renderManageTable();
+    };
+    if (fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (e) => saveImg(e.target.result);
+      reader.onerror = () => alert('❌ Gagal membaca gambar!');
+      reader.readAsDataURL(fileInput.files[0]);
+    } else if (editingId) {
+      const found = findItem(editingId);
+      if (found && found.item.type === 'image') { saveImg(found.item.src); }
+      else { alert('⚠️ Pilih gambar!'); }
+    } else { alert('⚠️ Pilih gambar terlebih dahulu!'); }
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
+}
+
+// ================= KOTAK =================
+function showChildForm(type) {
+  hideChildForms();
+  if (type === 'text') document.getElementById('childTextForm').style.display = 'block';
+  if (type === 'button') document.getElementById('childButtonForm').style.display = 'block';
+  if (type === 'image') document.getElementById('childImageForm').style.display = 'block';
+}
+
+function hideChildForms() {
+  document.getElementById('childTextForm').style.display = 'none';
+  document.getElementById('childButtonForm').style.display = 'none';
+  document.getElementById('childImageForm').style.display = 'none';
+}
+
+function addChildToBox(type) {
+  try {
+    if (type === 'text') {
+      const content = document.getElementById('childTextContent').value.trim();
+      if (!content) { alert('⚠️ Isi teks!'); return; }
+      currentBoxChildren.push({
+        id: Date.now(), type: 'text',
+        category: document.getElementById('childTextCategory').value,
+        content,
+        fontFamily: document.getElementById('childTextFont').value,
+        align: selectedAlignments.childTextAlign,
+        color: document.getElementById('childTextColorHex').value,
+        bold: document.getElementById('childTextBold').checked,
+        italic: document.getElementById('childTextItalic').checked,
+        underline: document.getElementById('childTextUnderline').checked
+      });
+      document.getElementById('childTextContent').value = '';
+    } else if (type === 'button') {
+      const label = document.getElementById('childButtonLabel').value.trim();
+      const link = document.getElementById('childButtonLink').value.trim();
+      if (!label) { alert('⚠️ Label!'); return; }
+      if (!link) { alert('⚠️ Link!'); return; }
+      currentBoxChildren.push({
+        id: Date.now(), type: 'button', label, link,
+        shape: document.getElementById('childButtonShape').value,
+        textColor: document.getElementById('childBtnTextColorHex').value,
+        bgColor: document.getElementById('childBtnBgColorHex').value
+      });
+      document.getElementById('childButtonLabel').value = '';
+      document.getElementById('childButtonLink').value = '';
+    } else if (type === 'image') {
+      const fileInput = document.getElementById('childImageFile');
+      if (!fileInput.files[0]) { alert('⚠️ Pilih gambar!'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentBoxChildren.push({
+          id: Date.now(), type: 'image',
+          src: e.target.result,
+          caption: document.getElementById('childImageCaption').value.trim(),
+          captionColor: document.getElementById('childCaptionColorHex').value,
+          link: document.getElementById('childImageLink').value.trim()
+        });
+        fileInput.value = '';
+        document.getElementById('childImageCaption').value = '';
+        document.getElementById('childImageLink').value = '';
+        renderChildrenList();
+        updateBoxPreview();
+      };
+      reader.onerror = () => alert('❌ Gagal membaca gambar!');
+      reader.readAsDataURL(fileInput.files[0]);
+      return;
+    }
+    hideChildForms();
+    renderChildrenList();
+    updateBoxPreview();
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
+}
+
+function removeChildFromBox(id) { currentBoxChildren = currentBoxChildren.filter(c => c.id !== id); renderChildrenList(); updateBoxPreview(); }
+function moveChildInBox(id, direction) {
+  const idx = currentBoxChildren.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  const newIdx = idx + direction;
+  if (newIdx < 0 || newIdx >= currentBoxChildren.length) return;
+  const temp = currentBoxChildren[idx];
+  currentBoxChildren[idx] = currentBoxChildren[newIdx];
+  currentBoxChildren[newIdx] = temp;
+  renderChildrenList();
+  updateBoxPreview();
+}
+
+function renderChildrenList() {
+  const list = document.getElementById('childrenList');
+  if (currentBoxChildren.length === 0) {
+    list.innerHTML = '<p style="color:#888; font-style:italic;">Belum ada item di kotak.</p>';
+    return;
+  }
+  list.innerHTML = '<h4 style="color:#e4c63b; margin-bottom:10px;">📋 Item dalam Kotak:</h4>' +
+    currentBoxChildren.map((child, idx) => {
+      let preview = '';
+      if (child.type === 'text') preview = '✍️ <b>[' + child.category + ']</b> ' + escapeHtml(child.content.substring(0, 30));
+      else if (child.type === 'button') preview = '🔘 ' + escapeHtml(child.label);
+      else if (child.type === 'image') preview = '🖼️ ' + escapeHtml(child.caption || 'Gambar');
+      return '<div class="child-item"><span>' + preview + '</span><div class="child-item-actions"><button class="btn-reorder" onclick="moveChildInBox(' + child.id + ', -1)" ' + (idx===0?'disabled':'') + '>⬆️</button><button class="btn-reorder" onclick="moveChildInBox(' + child.id + ', 1)" ' + (idx===currentBoxChildren.length-1?'disabled':'') + '>⬇️</button><button class="btn-delete-small" onclick="removeChildFromBox(' + child.id + ')">🗑️</button></div></div>';
+    }).join('');
+}
+
+function addBox() {
+  try {
+    const target = document.getElementById('boxTarget').value;
+    const title = document.getElementById('boxTitle').value.trim();
+    if (!title) { alert('⚠️ Judul kotak wajib!'); return; }
+    const data = {
+      type: 'box', title,
+      bgColor: document.getElementById('boxBgColorHex').value,
+      borderColor: document.getElementById('boxBorderColorHex').value,
+      borderWidth: document.getElementById('boxBorderWidth').value,
+      borderRadius: document.getElementById('boxBorderRadius').value,
+      padding: document.getElementById('boxPadding').value,
+      align: selectedAlignments.boxAlign,
+      clickable: document.getElementById('boxClickable').checked,
+      children: JSON.parse(JSON.stringify(currentBoxChildren))
+    };
+    if (editingId && editingPage) {
+      const found = findItem(editingId);
+      if (found) { Object.assign(found.item, data); saveData(); alert('✅ Kotak diperbarui!'); resetEditMode(); }
+    } else {
+      data.id = Date.now();
+      safePush(target, data);
+      saveData();
+      alert('✅ Kotak "' + title + '" disimpan ke ' + target + '!');
+    }
+    currentBoxChildren = [];
+    document.getElementById('boxTitle').value = '';
+    renderChildrenList();
+    updateBoxPreview();
+    renderManageTable();
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
+}
+
+// ================= EDIT =================
+function startEdit(id) {
+  try {
+    const found = findItem(id);
+    if (!found) { alert('Item tidak ditemukan!'); return; }
+    editingId = id;
+    editingPage = found.page;
+    const item = found.item;
+    document.getElementById('panelTitle').textContent = '✏️ Edit ' + (item.type === 'text' ? 'Teks' : item.type === 'button' ? 'Tombol' : item.type === 'image' ? 'Gambar' : item.type === 'box' ? 'Kotak' : 'Konten');
+    document.getElementById('breadcrumbCurrent').textContent = 'Edit Konten';
+    document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-menu li').forEach(t => t.classList.remove('active'));
+    if (item.type === 'text') {
+      document.getElementById('panelTeks').classList.add('active');
+      document.getElementById('textCategory').value = item.category;
+      document.getElementById('textContent').value = item.content;
+      document.getElementById('textFont').value = item.fontFamily || 'Poppins';
+      document.getElementById('textList').value = item.listType || 'none';
+      document.getElementById('textColorHex').value = item.color;
+      document.getElementById('textColorPicker').value = item.color;
+      document.getElementById('textBold').checked = item.bold || false;
+      document.getElementById('textItalic').checked = item.italic || false;
+      document.getElementById('textUnderline').checked = item.underline || false;
+      document.getElementById('textTarget').value = found.page;
+      setAlignButton('textAlign', item.align || 'left');
+      document.getElementById('btnTextSubmit').textContent = '💾 SIMPAN PERUBAHAN';
+    } else if (item.type === 'button') {
+      document.getElementById('panelTombol').classList.add('active');
+      document.getElementById('buttonLabel').value = item.label;
+      document.getElementById('buttonLink').value = item.link;
+      document.getElementById('btnTextColorHex').value = item.textColor;
+      document.getElementById('btnTextColorPicker').value = item.textColor;
+      document.getElementById('btnBgColorHex').value = item.bgColor;
+      document.getElementById('btnBgColorPicker').value = item.bgColor;
+      document.getElementById('buttonTarget').value = found.page;
+      const radio = document.querySelector('input[name="buttonShape"][value="' + item.shape + '"]');
+      if (radio) radio.checked = true;
+      setAlignButton('buttonAlign', item.align || 'center');
+      document.getElementById('btnButtonSubmit').textContent = '💾 SIMPAN PERUBAHAN';
+    } else if (item.type === 'image') {
+      document.getElementById('panelGambar').classList.add('active');
+      document.getElementById('imageCaption').value = item.caption || '';
+      document.getElementById('imageLink').value = item.link || '';
+      document.getElementById('captionColorHex').value = item.captionColor || '#666666';
+      document.getElementById('captionColorPicker').value = item.captionColor || '#666666';
+      document.getElementById('imageTarget').value = found.page;
+      setAlignButton('imageAlign', item.align || 'center');
+      document.getElementById('btnImageSubmit').textContent = '💾 SIMPAN PERUBAHAN';
+    } else if (item.type === 'box') {
+      document.getElementById('panelKotak').classList.add('active');
+      document.getElementById('boxTitle').value = item.title || '';
+      document.getElementById('boxBgColorHex').value = item.bgColor;
+      document.getElementById('boxBgColor').value = item.bgColor;
+      document.getElementById('boxBorderColorHex').value = item.borderColor;
+      document.getElementById('boxBorderColor').value = item.borderColor;
+      document.getElementById('boxBorderWidth').value = item.borderWidth;
+      document.getElementById('boxBorderRadius').value = item.borderRadius;
+      document.getElementById('boxPadding').value = item.padding;
+      document.getElementById('boxClickable').checked = item.clickable !== false;
+      document.getElementById('boxTarget').value = found.page;
+      setAlignButton('boxAlign', item.align || 'left');
+      currentBoxChildren = JSON.parse(JSON.stringify(item.children || []));
+      renderChildrenList();
+      document.getElementById('btnBoxSubmit').textContent = '💾 SIMPAN PERUBAHAN';
+    }
+    updateAllPreviews();
+    window.scrollTo(0, 0);
+  } catch(e) {
+    alert('❌ Error edit: ' + e.message);
+  }
+}
+
+function setAlignButton(group, align) {
+  selectedAlignments[group] = align;
+  const activePanel = document.querySelector('.admin-panel.active');
+  if (activePanel) {
+    activePanel.querySelectorAll('.align-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.align === align);
+    });
+  }
+}
+
+function resetEditMode() {
+  editingId = null;
+  editingPage = null;
+  document.getElementById('btnTextSubmit').textContent = '✨ TAMBAH TEKS';
+  document.getElementById('btnButtonSubmit').textContent = '✨ TAMBAH TOMBOL';
+  document.getElementById('btnImageSubmit').textContent = '📤 UPLOAD';
+  document.getElementById('btnBoxSubmit').textContent = '📦 SIMPAN KOTAK';
+}
+
+function moveContent(id, direction) {
+  const found = findItem(id);
+  if (!found) return;
+  const arr = appData.contents[found.page];
+  const newIdx = found.idx + direction;
+  if (newIdx < 0 || newIdx >= arr.length) return;
+  const temp = arr[found.idx];
+  arr[found.idx] = arr[newIdx];
+  arr[newIdx] = temp;
+  saveData();
+  renderManageTable();
+}
+
+function deleteContent(id) {
+  if (!confirm('🗑️ Hapus konten ini?')) return;
+  for (let page in appData.contents) {
+    appData.contents[page] = appData.contents[page].filter(item => item.id !== id);
+  }
+  saveData();
+  renderManageTable();
+  if (editingId === id) resetEditMode();
+}
+
+// ================= QUICK ADD =================
+function showQuickAdd(type) {
+  document.getElementById('quickAddForm').style.display = 'block';
+  document.getElementById('galeriQuickAdd').style.display = 'none';
+  document.getElementById('hofQuickAdd').style.display = 'none';
+  if (type === 'galeri') {
+    document.getElementById('quickAddTitle').textContent = '📸 Quick Add - Galeri Gowes';
+    document.getElementById('galeriQuickAdd').style.display = 'block';
+  } else if (type === 'hof') {
+    document.getElementById('quickAddTitle').textContent = '🏆 Quick Add - Hall Of Fame';
+    document.getElementById('hofQuickAdd').style.display = 'block';
+  }
+}
+
+function hideQuickAdd() { document.getElementById('quickAddForm').style.display = 'none'; }
+
+function executeQuickAddGaleri() {
+  try {
+    const fileInput = document.getElementById('quickGaleriFile');
+    const caption = document.getElementById('quickGaleriCaption').value.trim();
+    if (!fileInput.files[0]) { alert('⚠️ Pilih foto!'); return; }
+    const files = Array.from(fileInput.files);
+    let loaded = 0;
+    files.forEach((file, i) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        safePush('galeri', { id: Date.now() + i, type: 'image', src: e.target.result, caption: caption, captionColor: '#333333', align: 'center', link: '' });
+        loaded++;
+        if (loaded === files.length) {
+          saveData();
+          fileInput.value = '';
+          document.getElementById('quickGaleriCaption').value = '';
+          alert('✅ ' + files.length + ' foto ditambahkan ke Galeri!');
+          hideQuickAdd();
+          renderManageTable();
+        }
+      };
+      reader.onerror = () => alert('❌ Gagal membaca: ' + file.name);
+      reader.readAsDataURL(file);
+    });
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
+}
+
+function executeQuickAddHOF() {
+  try {
+    const fileInput = document.getElementById('quickHOFImage');
+    const name = document.getElementById('quickHOFName').value.trim();
+    const title = document.getElementById('quickHOFTitle').value.trim();
+    const desc = document.getElementById('quickHOFDesc').value.trim();
+    if (!name || !title) { alert('⚠️ Nama dan Prestasi wajib!'); return; }
+    const saveMember = (src) => {
+      safePush('hof', { id: Date.now(), type: 'hof', imageSrc: src, name, title, desc });
+      saveData();
+      fileInput.value = '';
+      document.getElementById('quickHOFName').value = '';
+      document.getElementById('quickHOFTitle').value = '';
+      document.getElementById('quickHOFDesc').value = '';
+      alert('✅ "' + name + '" ditambahkan ke Hall Of Fame!');
+      hideQuickAdd();
+      renderManageTable();
+    };
+    if (fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (e) => saveMember(e.target.result);
+      reader.onerror = () => alert('❌ Gagal membaca gambar!');
+      reader.readAsDataURL(fileInput.files[0]);
+    } else { saveMember(null); }
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
+}
+
+// ================= POPUP =================
+function openBoxPopup(id) {
+  const found = findItem(id);
+  if (!found || found.item.type !== 'box') { alert('Kotak tidak ditemukan!'); return; }
+  const item = found.item;
+  let html = '<h2 style="color:#e4c63b; font-family:Audiowide,sans-serif; margin-bottom:20px; border-bottom:2px solid #e4c63b; padding-bottom:10px;">' + escapeHtml(item.title || 'Kotak') + '</h2>';
+  if (item.children && item.children.length > 0) {
+    item.children.forEach(child => { html += renderChildForPopup(child); });
+  } else {
+    html += '<p style="color:#888; font-style:italic;">Kotak ini kosong.</p>';
+  }
+  document.getElementById('boxPopupBody').innerHTML = html;
+  document.getElementById('boxPopupOverlay').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function renderChildForPopup(child) {
+  if (child.type === 'text') {
+    const tag = child.category === 'judul' ? 'h3' : child.category === 'subjudul' ? 'h4' : 'p';
+    const style = 'text-align:' + (child.align||'left') + '; color:' + (child.color||'#000') + '; font-family:\'' + (child.fontFamily||'Poppins') + '\',sans-serif; font-weight:' + (child.bold?'bold':'normal') + '; font-style:' + (child.italic?'italic':'normal') + '; text-decoration:' + (child.underline?'underline':'none') + '; margin:10px 0;';
+    return '<' + tag + ' style="' + style + '">' + escapeHtml(child.content) + '</' + tag + '>';
+  } else if (child.type === 'button') {
+    const shapes = {'rounded-rect':'padding:10px 25px; border-radius:10px;','rounded-square':'padding:15px; border-radius:10px;','circle':'padding:15px; border-radius:50%;','pill':'padding:10px 30px; border-radius:50px;'};
+    return '<div style="text-align:center; margin:15px 0;"><a href="' + escapeHtml(child.link) + '" style="color:' + child.textColor + '; background:' + child.bgColor + '; ' + (shapes[child.shape]||shapes['rounded-rect']) + ' display:inline-block; text-decoration:none; font-weight:600;">' + escapeHtml(child.label) + '</a></div>';
+  } else if (child.type === 'image') {
+    return '<div style="text-align:center; margin:15px 0;"><img src="' + child.src + '" style="max-width:100%; border-radius:10px; max-height:400px;"><p style="color:' + (child.captionColor||'#666') + '; margin-top:8px; font-style:italic;">' + escapeHtml(child.caption||'') + '</p></div>';
+  }
+  return '';
+}
+
+function closeBoxPopup(e) {
+  if (e && e.target !== document.getElementById('boxPopupOverlay')) return;
+  document.getElementById('boxPopupOverlay').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+// ================= PREVIEW =================
+function updateAllPreviews() { updateTextPreview(); updateButtonPreview(); updateImagePreview(); updateBoxPreview(); }
+
+function updateTextPreview() {
+  const content = document.getElementById('textContent').value || 'Preview teks...';
+  const category = document.getElementById('textCategory').value;
+  const tag = category === 'judul' ? 'h1' : category === 'subjudul' ? 'h2' : 'p';
+  const style = 'text-align:' + selectedAlignments.textAlign + '; color:' + document.getElementById('textColorHex').value + '; font-family:\'' + document.getElementById('textFont').value + '\', sans-serif; font-weight:' + (document.getElementById('textBold').checked?'bold':'normal') + '; font-style:' + (document.getElementById('textItalic').checked?'italic':'normal') + '; text-decoration:' + (document.getElementById('textUnderline').checked?'underline':'none') + ';';
+  document.getElementById('textPreview').innerHTML = '<' + tag + ' style="' + style + '">' + escapeHtml(content) + '</' + tag + '>';
+}
+
+function updateButtonPreview() {
+  const label = document.getElementById('buttonLabel').value || 'Label';
+  const textColor = document.getElementById('btnTextColorHex').value;
+  const bgColor = document.getElementById('btnBgColorHex').value;
+  const shape = document.querySelector('input[name="buttonShape"]:checked').value;
+  const shapes = { 'rounded-rect': 'padding:12px 30px; border-radius:12px;', 'rounded-square': 'padding:20px; border-radius:12px; width:80px; height:80px; display:inline-flex; align-items:center; justify-content:center;', 'circle': 'padding:20px; border-radius:50%; width:80px; height:80px; display:inline-flex; align-items:center; justify-content:center;', 'pill': 'padding:12px 35px; border-radius:50px;' };
+  document.getElementById('buttonPreview').innerHTML = '<a href="#" style="color:' + textColor + '; background:' + bgColor + '; ' + shapes[shape] + ' display:inline-block; text-decoration:none; font-weight:600;">' + escapeHtml(label) + '</a>';
+}
+
+function updateImagePreview() {
+  const fileInput = document.getElementById('imageFile');
+  if (fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById('imagePreview').innerHTML = '<img src="' + e.target.result + '" style="max-width:300px; border-radius:10px;"><p style="color:' + document.getElementById('captionColorHex').value + '; margin-top:10px;">' + escapeHtml(document.getElementById('imageCaption').value || 'Caption') + '</p>';
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    document.getElementById('imagePreview').innerHTML = '<p style="color:#999;">📷 Pilih gambar untuk preview</p>';
+  }
+}
+
+function updateBoxPreview() {
+  const bgColor = document.getElementById('boxBgColorHex').value;
+  const borderColor = document.getElementById('boxBorderColorHex').value;
+  const borderWidth = document.getElementById('boxBorderWidth').value;
+  const borderRadius = document.getElementById('boxBorderRadius').value;
+  const padding = document.getElementById('boxPadding').value;
+  const align = selectedAlignments.boxAlign;
+  const title = document.getElementById('boxTitle').value || 'Judul Kotak';
+  let childrenHtml = '<h4 style="margin:0 0 10px 0; color:#333; font-family:Audiowide,sans-serif;">' + escapeHtml(title) + '</h4>';
+  currentBoxChildren.forEach(child => {
+    if (child.type === 'text') {
+      const tag = child.category === 'judul' ? 'h3' : child.category === 'subjudul' ? 'h4' : 'p';
+      childrenHtml += '<' + tag + ' style="text-align:' + child.align + '; color:' + child.color + '; font-family:\'' + child.fontFamily + '\', sans-serif; font-weight:' + (child.bold?'bold':'normal') + '; margin:8px 0;">' + escapeHtml(child.content) + '</' + tag + '>';
+    } else if (child.type === 'button') {
+      childrenHtml += '<a href="#" style="color:' + child.textColor + '; background:' + child.bgColor + '; padding:8px 20px; border-radius:8px; display:inline-block; text-decoration:none; font-weight:600; font-size:13px; margin:8px 5px;">' + escapeHtml(child.label) + '</a>';
+    } else if (child.type === 'image') {
+      childrenHtml += '<img src="' + child.src + '" style="max-width:150px; border-radius:8px; margin:8px 0;">';
+    }
+  });
+  if (currentBoxChildren.length === 0) childrenHtml += '<p style="color:#999; font-style:italic; margin:0;">Kotak kosong - tambahkan item di atas</p>';
+  document.getElementById('boxPreview').innerHTML = '<div style="background:' + bgColor + '; border:' + borderWidth + 'px solid ' + borderColor + '; border-radius:' + borderRadius + 'px; padding:' + padding + 'px; text-align:' + align + ';">' + childrenHtml + '</div>';
+}
+
+// ================= TABEL KELOLA =================
+function renderManageTable() {
+  const filterEl = document.getElementById('filterPage');
+  const filter = filterEl ? filterEl.value : 'all';
+  const tbody = document.getElementById('manageTableBody');
+  let allItems = [];
+  for (let page in appData.contents) {
+    if (filter === 'all' || filter === page) {
+      (appData.contents[page] || []).forEach((item, idx) => allItems.push({ ...item, page, order: idx }));
+    }
+  }
+  if (allItems.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888; padding:40px;">📭 Belum ada konten</td></tr>';
+    return;
+  }
+  tbody.innerHTML = allItems.map((item, idx) => {
+    let preview = '', typeLabel = '';
+    if (item.type === 'text') {
+      preview = '<div style="text-align:' + item.align + '; color:' + item.color + '; font-weight:' + (item.bold?'bold':'normal') + '; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>[' + item.category + ']</b> ' + escapeHtml(item.content.substring(0, 30)) + '</div>';
+      typeLabel = '<span class="badge">Teks</span>';
+    } else if (item.type === 'button') {
+      preview = '<a href="#" style="color:' + item.textColor + '; background:' + item.bgColor + '; padding:4px 10px; border-radius:8px; text-decoration:none; font-size:11px;">' + escapeHtml(item.label) + '</a>';
+      typeLabel = '<span class="badge">Tombol</span>';
+    } else if (item.type === 'image') {
+      preview = '<img src="' + item.src + '" class="thumb">';
+      typeLabel = '<span class="badge">Gambar</span>';
+    } else if (item.type === 'box') {
+      preview = '<div style="background:' + item.bgColor + '; border:1px solid ' + item.borderColor + '; border-radius:6px; padding:8px; font-size:11px; cursor:pointer;" onclick="openBoxPopup(' + item.id + ')">📦 ' + escapeHtml(item.title||'Kotak') + ' (' + (item.children ? item.children.length : 0) + ' item)</div>';
+      typeLabel = '<span class="badge">Kotak</span>';
+    } else if (item.type === 'hof') {
+      preview = '<div style="display:flex; align-items:center; gap:8px;">' + (item.imageSrc ? '<img src="' + item.imageSrc + '" class="thumb">' : '') + '<div><b>' + escapeHtml(item.name) + '</b><br><small>' + escapeHtml(item.title) + '</small></div></div>';
+      typeLabel = '<span class="badge">HOF</span>';
+    }
+    const pageNames = { beranda: 'Beranda', sepeda: 'Sepeda', info: 'Info', galeri: 'Galeri', hof: 'HOF' };
+    return '<tr><td style="text-align:center;">' + (idx + 1) + '</td><td>' + preview + '</td><td>' + typeLabel + '</td><td><span class="badge ' + item.page + '">' + pageNames[item.page] + '</span></td><td><div class="action-buttons"><button class="btn-reorder" onclick="moveContent(' + item.id + ', -1)">⬆️</button><button class="btn-reorder" onclick="moveContent(' + item.id + ', 1)">⬇️</button><button class="btn-edit" onclick="startEdit(' + item.id + ')">✏️</button><button class="btn-delete" onclick="deleteContent(' + item.id + ')">🗑️</button></div></td></tr>';
+  }).join('');
+}
+
+function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+// ================= INIT =================
+loadData();
+renderManageTable();
+  </script>
+</body>
+                                                             </html>
